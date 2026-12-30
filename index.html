@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" id="meta-theme-color" />
+  <title>Kuş Sıralaması — Tier List &amp; Turnuva</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('kus-theme-v1');
+        var theme = (saved === 'light' || saved === 'dark' || saved === 'midnight')
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+        var colors = { light: '#f8f9fb', dark: '#0f1117', midnight: '#000000' };
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', colors[theme] || '#0f1117');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" aria-label="Kuş Sıralaması">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 7h.01" />
+            <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" />
+            <path d="m20 7 2 .5-2 .5" />
+            <path d="M10 18v3" />
+            <path d="M14 17.75V21" />
+            <path d="M7 18a6 6 0 0 0 3.84-10.61" />
+          </svg>
+        </span>
+        <span class="brand-title">Kuş Sıralaması</span>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Mod seçimi">
+        <button
+          type="button"
+          class="mode-tab is-active"
+          id="tab-tierlist"
+          role="tab"
+          aria-selected="true"
+          aria-controls="view-tierlist"
+          data-view="tierlist"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="4" rx="1" />
+            <rect x="3" y="10" width="18" height="4" rx="1" />
+            <rect x="3" y="16" width="18" height="4" rx="1" />
+          </svg>
+          <span>Tier List</span>
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          id="tab-tournament"
+          role="tab"
+          aria-selected="false"
+          aria-controls="view-tournament"
+          data-view="tournament"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+          <span>Turnuva</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-compact" id="btn-open-photos" title="Fotoğrafları Yönet">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="9" cy="9" r="2" />
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+          </svg>
+          <span class="hide-xs">Fotoğraflar</span>
+          <span class="pill-count" id="header-photo-count">59</span>
+        </button>
+
+        <div class="theme-switcher" role="group" aria-label="Tema seçimi">
+          <button type="button" class="theme-btn" data-theme-value="light" aria-label="Açık tema" title="Açık Tema">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span class="theme-label">Açık</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-label="Karanlık tema" title="Karanlık Tema">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <span class="theme-label">Karanlık</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="midnight" aria-label="Gece OLED tema" title="Gece (OLED) Tema">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              <path d="M19 3v4M21 5h-4" />
+            </svg>
+            <span class="theme-label">Gece</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Önizleme Fotoğraf Bildirimi (Gerçek 59 fotoğraf eklendiğinde gizlenir) -->
+    <div class="info-banner hidden" id="placeholder-banner" role="status">
+      <div class="info-banner-text">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+        <span>Şu an 59 örnek kuş gösteriliyor. Kendi 59 fotoğrafını hemen yükleyebilir veya klasöre ekleyebilirsin.</span>
+      </div>
+      <div class="info-banner-actions">
+        <button type="button" class="btn btn-secondary btn-xs" id="btn-banner-upload">Fotoğraf Yükle</button>
+        <button type="button" class="icon-btn" id="btn-banner-dismiss" aria-label="Bildirimi kapat">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TIER LIST VIEW ==================== -->
+    <section id="view-tierlist" class="view-section" role="tabpanel" aria-labelledby="tab-tierlist">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input
+            type="text"
+            id="tierlist-title"
+            class="title-input"
+            value="Kuş Tier Listimiz"
+            maxlength="48"
+            aria-label="Tier List Başlığı"
+            placeholder="Başlık yaz..."
+          />
+          <span class="status-pill" id="tierlist-progress">0 / 59 sıralandı</span>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-tier-undo" disabled title="Son hamleyi geri al (Ctrl+Z)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7v6h6" />
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+            </svg>
+            <span class="hide-sm">Geri Al</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-add-tier" title="Yeni sıra ekle">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Sıra Ekle</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-tiers" title="Tüm kuşları havuza döndür">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span class="hide-sm">Sıfırla</span>
+          </button>
+
+          <button type="button" class="btn btn-primary btn-sm" id="btn-export-tierlist">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Çıktı Al</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tier List Board -->
+      <div class="tier-board" id="tier-board" aria-label="Tier List tablosu"></div>
+
+      <!-- Unranked Bird Pool -->
+      <section class="pool-section" id="bird-pool-section" aria-label="Kuş Havuzu">
+        <div class="pool-header">
+          <div class="pool-title-wrap">
+            <h2 class="pool-title">Kuş Havuzu</h2>
+            <span class="pill-count" id="pool-count">59</span>
+          </div>
+          <p class="pool-hint" id="pool-hint">
+            <span class="hint-desktop">Sürükleyip bırakın • Çift tıkla büyüt • Tıkla hızlı yerleştir</span>
+            <span class="hint-mobile">Basılı tutup sürükleyin veya dokunup sıra seçin</span>
+          </p>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-shuffle-pool" title="Havuzdaki kuşları karıştır">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8" />
+              <line x1="4" y1="20" x2="21" y2="3" />
+              <polyline points="21 16 21 21 16 21" />
+              <line x1="15" y1="15" x2="21" y2="21" />
+              <line x1="4" y1="4" x2="9" y2="9" />
+            </svg>
+            <span>Karıştır</span>
+          </button>
+        </div>
+        <div class="pool-grid dropzone" id="bird-pool-grid" data-dropzone="pool"></div>
+      </section>
+    </section>
+
+    <!-- ==================== TOURNAMENT VIEW ==================== -->
+    <section id="view-tournament" class="view-section hidden" role="tabpanel" aria-labelledby="tab-tournament">
+      <!-- Setup Screen -->
+      <div class="tournament-setup card" id="tournament-setup">
+        <div class="setup-badge">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+        <h1 class="setup-title">Kuş Turnuvası</h1>
+        <p class="setup-desc">
+          Kuş fotoğrafları rastgele eşleştirilir. Her turda iki kuştan favorini seç, en son 1 şampiyon kalana kadar eleme devam eder.
+        </p>
+
+        <div class="setup-size-group">
+          <span class="setup-label">Turnuva Boyutu</span>
+          <div class="size-pills" id="tournament-size-pills" role="radiogroup" aria-label="Turnuva boyutu"></div>
+        </div>
+
+        <p class="setup-note" id="tournament-bracket-note"></p>
+
+        <button type="button" class="btn btn-primary btn-lg" id="btn-start-tournament">
+          <span>Turnuvayı Başlat</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Active Matchup Arena -->
+      <div class="tournament-arena hidden" id="tournament-arena">
+        <div class="arena-header">
+          <div class="arena-meta">
+            <span class="round-pill" id="arena-round-label">Ön Eleme</span>
+            <span class="match-counter" id="arena-match-counter">Maç 1 / 27</span>
+            <span class="bye-pill hidden" id="arena-bye-info"></span>
+          </div>
+
+          <div class="arena-controls">
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-fit-toggle" title="Fotoğraf görünümünü değiştir">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+              <span id="fit-toggle-label">Tam Göster</span>
+            </button>
+
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-tournament-undo" disabled title="Son seçimi geri al">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
+              <span>Geri Al</span>
+            </button>
+
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-tournament-restart" title="Turnuvayı yeniden başlat">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span class="hide-xs">Yeniden</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="arena-progress-bar">
+            <div class="progress-fill" id="arena-progress-fill"></div>
+          </div>
+          <span class="progress-text" id="arena-total-progress">0 / 58</span>
+        </div>
+
+        <div class="matchup-stage" id="matchup-stage">
+          <div class="contender-card" id="contender-left" role="button" tabindex="0" aria-label="Birinci kuşu seç">
+            <div class="contender-media">
+              <img id="contender-left-img" src="" alt="" draggable="false" />
+              <button type="button" class="media-zoom-btn" data-zoom-side="left" aria-label="Fotoğrafı büyüt" title="Büyüt">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  <line x1="11" y1="8" x2="11" y2="14" />
+                  <line x1="8" y1="11" x2="14" y2="11" />
+                </svg>
+              </button>
+            </div>
+            <div class="contender-footer">
+              <span class="contender-name" id="contender-left-name">Kuş #01</span>
+              <span class="contender-cta">Seç</span>
+            </div>
+          </div>
+
+          <div class="vs-badge" aria-hidden="true">VS</div>
+
+          <div class="contender-card" id="contender-right" role="button" tabindex="0" aria-label="İkinci kuşu seç">
+            <div class="contender-media">
+              <img id="contender-right-img" src="" alt="" draggable="false" />
+              <button type="button" class="media-zoom-btn" data-zoom-side="right" aria-label="Fotoğrafı büyüt" title="Büyüt">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  <line x1="11" y1="8" x2="11" y2="14" />
+                  <line x1="8" y1="11" x2="14" y2="11" />
+                </svg>
+              </button>
+            </div>
+            <div class="contender-footer">
+              <span class="contender-name" id="contender-right-name">Kuş #02</span>
+              <span class="contender-cta">Seç</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="arena-kbd-hint">İpucu: Klavyeden <kbd>←</kbd> veya <kbd>→</kbd> ile hızlı seçim yapabilir, <kbd>Z</kbd> ile geri alabilirsiniz.</p>
+      </div>
+
+      <!-- Champion Results Screen -->
+      <div class="tournament-results hidden" id="tournament-results">
+        <div class="champion-card card">
+          <div class="champion-pill">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+            <span>TURNUVA ŞAMPİYONU</span>
+          </div>
+
+          <div class="champion-photo-wrap" id="champion-photo-wrap">
+            <img id="champion-img" src="" alt="Şampiyon Kuş" />
+          </div>
+
+          <h2 class="champion-name" id="champion-name">Kuş #01</h2>
+          <p class="champion-subtitle" id="champion-subtitle">59 kuş arasından 1. seçildi</p>
+
+          <div class="results-actions">
+            <button type="button" class="btn btn-primary" id="btn-export-tournament">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Sonucu İndir (PNG)</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-new-tournament">Yeni Turnuva</button>
+            <button type="button" class="btn btn-ghost" id="btn-results-to-tierlist">Tier List'e Dön</button>
+          </div>
+        </div>
+
+        <div class="podium-section card" id="podium-section">
+          <h3 class="section-subtitle">Dereceye Girenler</h3>
+          <div class="podium-grid" id="podium-grid"></div>
+        </div>
+
+        <details class="history-details card" id="tournament-history-details">
+          <summary class="history-summary">Final Turları Özeti</summary>
+          <div class="history-list" id="tournament-history-list"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick-Assign Floating Dock (Mobile & Desktop Tap-to-Place) -->
+  <div class="quick-dock hidden" id="quick-assign-dock" role="region" aria-label="Hızlı yerleştirme çubuğu">
+    <div class="quick-dock-header">
+      <div class="quick-dock-bird">
+        <img id="quick-dock-img" src="" alt="" />
+        <span id="quick-dock-name">Kuş #01</span>
+      </div>
+      <div class="quick-dock-meta-actions">
+        <button type="button" class="btn btn-ghost btn-xs" id="btn-dock-zoom">Büyüt</button>
+        <button type="button" class="icon-btn" id="btn-dock-close" aria-label="Seçimi kapat">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="quick-dock-tiers" id="quick-dock-tiers"></div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Tier Edit Modal -->
+  <div class="modal-backdrop hidden" id="modal-tier-edit" role="dialog" aria-modal="true" aria-labelledby="tier-edit-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="tier-edit-title">Sırayı Düzenle</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-tier-edit" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="edit-tier-name">Sıra Adı</label>
+          <input type="text" id="edit-tier-name" class="text-input" maxlength="20" placeholder="Örn: S, Efsane, Tatlı..." />
+        </div>
+
+        <div class="form-field">
+          <label>Renk</label>
+          <div class="color-swatches" id="tier-color-swatches"></div>
+          <div class="custom-color-row">
+            <label for="edit-tier-color" class="custom-color-label">Özel renk:</label>
+            <input type="color" id="edit-tier-color" class="color-picker" />
+          </div>
+        </div>
+
+        <div class="tier-edit-order-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-tier-move-up">↑ Yukarı Taşı</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-tier-move-down">↓ Aşağı Taşı</button>
+        </div>
+
+        <div class="tier-edit-danger-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-tier-clear-row">Kuşları Havuza Al</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="btn-tier-delete-row">Sırayı Sil</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-tier-edit">Vazgeç</button>
+        <button type="button" class="btn btn-primary" id="btn-tier-save">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export PNG Modal -->
+  <div class="modal-backdrop hidden" id="modal-export" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="export-modal-title">Çıktı Önizleme</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-export" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-controls">
+          <div class="export-theme-group" role="group" aria-label="Çıktı teması">
+            <span class="export-control-label">Çıktı Teması:</span>
+            <div class="segmented-mini" id="export-theme-buttons">
+              <button type="button" class="seg-mini-btn" data-export-theme="light">Açık</button>
+              <button type="button" class="seg-mini-btn" data-export-theme="dark">Karanlık</button>
+              <button type="button" class="seg-mini-btn" data-export-theme="midnight">Gece</button>
+            </div>
+          </div>
+          <label class="checkbox-inline" id="export-hide-empty-wrap">
+            <input type="checkbox" id="export-hide-empty" />
+            <span>Boş sıraları gizle</span>
+          </label>
+        </div>
+
+        <div class="export-preview-box">
+          <div class="export-loading hidden" id="export-loading">Görsel hazırlanıyor...</div>
+          <img id="export-preview-img" src="" alt="Oluşturulan PNG önizlemesi" />
+        </div>
+        <p class="export-mobile-tip">İpucu: Mobilde görsele basılı tutup galeriye kaydedebilir veya alttaki butonları kullanabilirsin.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost hidden" id="btn-export-copy">Kopyala</button>
+        <button type="button" class="btn btn-secondary hidden" id="btn-export-share">Paylaş</button>
+        <button type="button" class="btn btn-primary" id="btn-export-download">PNG İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="modal-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-name">
+    <div class="modal-card modal-lightbox-card">
+      <div class="modal-header">
+        <h3 id="lightbox-name">Kuş #01</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-lightbox" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <div class="lightbox-tiers hidden" id="lightbox-tiers"></div>
+    </div>
+  </div>
+
+  <!-- Photos Manager Modal -->
+  <div class="modal-backdrop hidden" id="modal-photos" role="dialog" aria-modal="true" aria-labelledby="photos-modal-title">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h3 id="photos-modal-title">Kuş Fotoğrafları</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-photos" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-dropzone" id="photo-upload-dropzone" tabindex="0" role="button" aria-label="Fotoğraf seçmek için tıklayın">
+          <input type="file" id="photo-file-input" accept="image/*" multiple hidden />
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <strong>Kuş fotoğraflarını buraya bırak veya seç</strong>
+          <span>59 (veya dilediğin kadar) JPG, PNG, WebP seçebilirsin. Tarayıcıda saklanır.</span>
+        </div>
+
+        <div class="photos-status-row">
+          <span id="photos-status-text">59 kuş yüklü</span>
+          <button type="button" class="btn btn-ghost btn-xs hidden" id="btn-restore-default-photos">Varsayılanlara Dön</button>
+        </div>
+
+        <div class="photos-mini-grid" id="photos-mini-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="modal-photos">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop hidden" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-xs">
+      <div class="modal-header">
+        <h3 id="confirm-title">Emin misin?</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-confirm" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btn-confirm-cancel">Vazgeç</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-ok">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script defer src="birds-data.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
