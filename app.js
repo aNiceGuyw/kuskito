@@ -89,7 +89,7 @@
     usingCustomUploaded: false,
 
     // Tier List
-    tierListTitle: 'Kuş Tier Listimiz',
+    tierListTitle: 'Kuşkito Tier List',
     tiers: clone(DEFAULT_TIERS),
     pool: [],
     undoStack: [],
@@ -109,7 +109,7 @@
     exportHideEmpty: false,
     exportBlob: null,
     exportDataUrl: null,
-    exportFilename: 'kus-tier-list.png'
+    exportFilename: 'kuskito-tier-list.png'
   };
 
   // Drag & Drop Runtime State
@@ -370,7 +370,7 @@
       }));
       state.pool = Array.isArray(saved.pool) ? saved.pool : [];
       if (typeof saved.title === 'string' && saved.title.trim()) {
-        state.tierListTitle = saved.title;
+        state.tierListTitle = saved.title === 'Kuş Tier Listimiz' ? 'Kuşkito Tier List' : saved.title;
       }
     } else {
       state.tiers = clone(DEFAULT_TIERS);
@@ -1611,7 +1611,7 @@
     ctx.fillRect(0, 0, width, totalHeight);
 
     // Header Title
-    const title = (state.tierListTitle || 'Kuş Tier Listimiz').trim();
+    const title = (state.tierListTitle || 'Kuşkito Tier List').trim();
     const totalRanked = state.tiers.reduce((acc, t) => acc + t.items.length, 0);
     ctx.fillStyle = palette.text;
     ctx.font = '800 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif';
@@ -1705,7 +1705,7 @@
     ctx.font = '600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Kuş Sıralaması • Tier List', outerPad, totalHeight - outerPad - 10);
+    ctx.fillText('Kuşkito • Tier List', outerPad, totalHeight - outerPad - 10);
 
     return canvas;
   }
@@ -1837,7 +1837,7 @@
     ctx.fillStyle = palette.textMuted;
     ctx.font = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Kuş Sıralaması • Turnuva Sonucu', width / 2, cardY + cardH - 26);
+    ctx.fillText('Kuşkito • Turnuva Sonucu', width / 2, cardY + cardH - 26);
 
     return canvas;
   }
@@ -1845,7 +1845,7 @@
   async function openExportModal(mode) {
     state.exportMode = mode;
     state.exportTheme = state.theme;
-    state.exportFilename = mode === 'tournament' ? 'kus-turnuva-sampiyonu.png' : 'kus-tier-list.png';
+    state.exportFilename = mode === 'tournament' ? 'kuskito-turnuva-sampiyonu.png' : 'kuskito-tier-list.png';
 
     document.getElementById('export-modal-title').textContent =
       mode === 'tournament' ? 'Turnuva Sonucu Çıktısı' : 'Tier List Çıktı Önizleme';
@@ -1943,7 +1943,7 @@
     try {
       const file = new File([state.exportBlob], state.exportFilename, { type: 'image/png' });
       await navigator.share({
-        title: state.tierListTitle || 'Kuş Sıralaması',
+        title: state.tierListTitle || 'Kuşkito',
         files: [file]
       });
     } catch {}

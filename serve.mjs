@@ -45,7 +45,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Kuş Sıralaması hazır: http://localhost:${PORT}`);
+  console.log(`Kuşkito hazır: http://localhost:${PORT}`);
   const nets = os.networkInterfaces();
   for (const name of Object.keys(nets)) {
     for (const net of nets[name] || []) {
