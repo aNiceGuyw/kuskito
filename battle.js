@@ -51,6 +51,87 @@
     night: 'Gece'
   };
 
+  const TYPE_COLORS = {
+    sun: '#f59e0b',
+    forest: '#22c55e',
+    sky: '#38bdf8',
+    fluffy: '#f472b6',
+    chaos: '#a855f7',
+    night: '#818cf8'
+  };
+
+  const SFX_KEY = 'kuskito-battle-sfx-v1';
+
+  const BattleSfx = {
+    ctx: null,
+    enabled: (() => {
+      try { return localStorage.getItem(SFX_KEY) !== '0'; } catch { return true; }
+    })(),
+    ensureCtx() {
+      if (!this.enabled) return null;
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state === 'suspended') {
+        try { this.ctx.resume(); } catch {}
+      }
+      return this.ctx;
+    },
+    tone(freqStart, freqEnd, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, t0);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    },
+    play(kind) {
+      if (!this.enabled) return;
+      try {
+        if (kind === 'energySpend') {
+          this.tone(540, 260, 0.16, 'triangle', 0.07);
+          this.tone(420, 190, 0.18, 'sine', 0.05, 0.05);
+        } else if (kind === 'energyGain') {
+          this.tone(520, 780, 0.14, 'sine', 0.06);
+          this.tone(780, 1040, 0.16, 'triangle', 0.05, 0.07);
+        } else if (kind === 'energyDrain') {
+          this.tone(620, 180, 0.24, 'sawtooth', 0.05);
+        } else if (kind === 'hit') {
+          this.tone(190, 55, 0.16, 'triangle', 0.12);
+          this.tone(320, 90, 0.1, 'sawtooth', 0.04);
+        } else if (kind === 'heavyHit') {
+          this.tone(160, 38, 0.26, 'sawtooth', 0.12);
+          this.tone(240, 52, 0.22, 'triangle', 0.12, 0.02);
+        } else if (kind === 'shield') {
+          this.tone(480, 720, 0.18, 'sine', 0.06);
+          this.tone(720, 960, 0.2, 'sine', 0.04, 0.05);
+        } else if (kind === 'shatter') {
+          this.tone(920, 240, 0.18, 'sawtooth', 0.08);
+          this.tone(1340, 420, 0.15, 'square', 0.05, 0.03);
+        } else if (kind === 'evade') {
+          this.tone(340, 680, 0.14, 'sine', 0.06);
+        } else if (kind === 'heal') {
+          this.tone(440, 554, 0.14, 'sine', 0.06);
+          this.tone(554, 659, 0.18, 'sine', 0.06, 0.08);
+        } else if (kind === 'victory') {
+          this.tone(523, 523, 0.14, 'triangle', 0.07, 0);
+          this.tone(659, 659, 0.14, 'triangle', 0.07, 0.11);
+          this.tone(784, 1046, 0.28, 'triangle', 0.08, 0.22);
+        }
+      } catch {}
+    }
+  };
+
   const battleState = {
     hub: null,
     draftDeck: [],        // Array of up to 3 bird_ids
@@ -61,6 +142,8 @@
     switchTrayOpen: false,
     logExpanded: false,
     lastAnimatedTurn: 0,
+    isAnimating: false,
+    animTimers: [],
     isBusy: false,
     isDemo: false,
     pollTimer: null,
@@ -185,6 +268,7 @@
         p_session_token: token,
         p_battle_id: watchedId
       });
+      if (battleState.isDemo || battleState.isAnimating) return;
 
       battleState.hub = data;
       const activeId = data.active_profile_id;
@@ -198,10 +282,11 @@
       }
 
       // Reconcile currentBattle
+      let animatingTurn = false;
       if (battleState.currentBattle) {
         const updated = data.watched_battle;
         if (updated && updated.id === battleState.currentBattle.id) {
-          applyBattleSnapshot(updated, data.my_pending_move);
+          animatingTurn = applyBattleSnapshot(updated, data.my_pending_move);
         }
       } else if (activeId) {
         // Auto-enter only if user is the host waiting OR already inside an active live battle
@@ -215,7 +300,7 @@
         }
       }
 
-      renderAllBattleUI();
+      if (!animatingTurn) renderAllBattleUI();
       schedulePolling();
       if (!silent) toast('Arena güncellendi');
     } catch {
@@ -226,8 +311,20 @@
     }
   }
 
+  function clearAnimTimers() {
+    battleState.animTimers.forEach((id) => clearTimeout(id));
+    battleState.animTimers = [];
+    battleState.isAnimating = false;
+  }
+
+  function scheduleAnim(fn, ms) {
+    const id = setTimeout(fn, ms);
+    battleState.animTimers.push(id);
+    return id;
+  }
+
   function applyBattleSnapshot(nextBattle, pendingMove) {
-    const prev = battleState.currentBattle;
+    const prev = battleState.currentBattle ? JSON.parse(JSON.stringify(battleState.currentBattle)) : null;
     const isSameBattle = prev && nextBattle && prev.id === nextBattle.id;
     const prevTurn = (prev && prev.state && prev.state.last_turn && prev.state.last_turn.turn) || 0;
     const nextTurn = (nextBattle && nextBattle.state && nextBattle.state.last_turn && nextBattle.state.last_turn.turn) || 0;
@@ -236,15 +333,20 @@
     battleState.myPendingMove = pendingMove || null;
 
     if (!isSameBattle) {
+      clearAnimTimers();
       battleState.lastAnimatedTurn = nextTurn;
       battleState.switchTrayOpen = false;
-    } else if (nextTurn > Math.max(prevTurn, battleState.lastAnimatedTurn)) {
+      return false;
+    }
+
+    if (nextTurn > Math.max(prevTurn, battleState.lastAnimatedTurn)) {
       battleState.lastAnimatedTurn = nextTurn;
       battleState.switchTrayOpen = false;
       battleState.myPendingMove = null;
-      // Trigger turn clash animations right after DOM updates
-      requestAnimationFrame(() => playTurnAnimations(nextBattle));
+      playChoreographedTurn(prev, nextBattle);
+      return true;
     }
+    return false;
   }
 
   function stopPolling() {
@@ -701,14 +803,39 @@
 
   // ==================== Combat Arena Rendering ====================
 
-  function renderEnergyBar(container, energy) {
+  function renderEnergyBar(container, energy, fxOpts = {}) {
     if (!container) return;
+    const spendStart = fxOpts.spendFrom || 0; // pips > energy && <= spendFrom get spend burst
+    const drainFrom = fxOpts.drainFrom || 0;
+    const gainFrom = fxOpts.gainFrom;         // pips > gainFrom && <= energy get gain pop
     let html = '';
     for (let i = 1; i <= 4; i++) {
-      html += `<span class="energy-pip${i <= energy ? ' is-filled' : ''}"></span>`;
+      let cls = 'energy-pip';
+      let styleAttr = '';
+      if (spendStart > energy && i > energy && i <= spendStart) {
+        cls += ' is-spending';
+      } else if (drainFrom > energy && i > energy && i <= drainFrom) {
+        cls += ' is-drained';
+      } else if (i <= energy) {
+        cls += ' is-filled';
+        if (typeof gainFrom === 'number' && i > gainFrom) {
+          cls += ' is-gaining';
+          styleAttr = ` style="animation-delay:${(i - gainFrom - 1) * 90}ms"`;
+        }
+      }
+      html += `<span class="${cls}"${styleAttr}></span>`;
     }
     html += `<span class="energy-label">${energy}/4 ⚡</span>`;
     container.innerHTML = html;
+  }
+
+  function spawnEnergyDelta(container, text, variant) {
+    if (!container || !text) return;
+    const pop = document.createElement('span');
+    pop.className = `energy-delta-pop ${variant}`;
+    pop.textContent = text;
+    container.appendChild(pop);
+    setTimeout(() => pop.remove(), 1100);
   }
 
   function renderRosterDots(container, team, activeIdx) {
@@ -763,6 +890,7 @@
         </div>
         <div class="fighter-hp-row">
           <div class="fighter-hp-track">
+            <div class="fighter-hp-trail" style="width: ${pct}%"></div>
             <div class="fighter-hp-fill ${hpClass}" style="width: ${pct}%"></div>
           </div>
           <span class="fighter-hp-num">${bird.hp} / ${bird.max_hp} HP</span>
@@ -840,6 +968,11 @@
 
     const lastEvents = (battle.state.last_turn && battle.state.last_turn.events) || [];
     const history = battle.state.history || [];
+    const revealEl = document.getElementById('battle-clash-reveal');
+    if (revealEl && !battle.state.last_turn) {
+      revealEl.classList.add('hidden');
+      revealEl.innerHTML = '';
+    }
     if (latestEl) {
       latestEl.textContent = lastEvents.length > 0
         ? lastEvents.slice(0, 2).join(' • ')
@@ -877,7 +1010,7 @@
     const livingBench = me.team
       .map((b, i) => ({ bird: b, index: i }))
       .filter((x) => x.index !== me.active && x.bird.hp > 0);
-    const disabledAll = myReady || battleState.isBusy;
+    const disabledAll = myReady || battleState.isBusy || battleState.isAnimating;
     const pendingType = battleState.myPendingMove && battleState.myPendingMove.type;
 
     const btn1 = document.getElementById('btn-act-attack1');
@@ -992,7 +1125,7 @@
     }
   }
 
-  // ==================== Turn Clash Animations ====================
+  // ==================== Choreographed Turn Clash Animations ====================
 
   function spawnFxPopup(layerEl, text, variant) {
     if (!layerEl || !text) return;
@@ -1003,23 +1136,121 @@
     setTimeout(() => el.remove(), 1300);
   }
 
-  function triggerCardAnim(cardEl, className, ms = 480) {
+  function spawnImpactFX(layerEl, color, isHeavy) {
+    if (!layerEl) return;
+    const slash = document.createElement('span');
+    slash.className = 'battle-impact-slash';
+    slash.style.setProperty('--slash-col', color || '#facc15');
+    layerEl.appendChild(slash);
+
+    const ring = document.createElement('span');
+    ring.className = 'battle-impact-ring';
+    ring.style.setProperty('--slash-col', color || '#facc15');
+    layerEl.appendChild(ring);
+
+    if (isHeavy) {
+      const slash2 = document.createElement('span');
+      slash2.className = 'battle-impact-slash';
+      slash2.style.setProperty('--slash-col', '#ffffff');
+      slash2.style.transform = 'rotate(28deg)';
+      layerEl.appendChild(slash2);
+      setTimeout(() => slash2.remove(), 420);
+    }
+
+    setTimeout(() => { slash.remove(); ring.remove(); }, 480);
+  }
+
+  function spawnHealSparkles(layerEl) {
+    if (!layerEl) return;
+    for (let i = 0; i < 6; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'battle-heal-spark';
+      sp.textContent = '+';
+      sp.style.setProperty('--hx', `${Math.round((Math.random() - 0.5) * 140)}px`);
+      sp.style.animationDelay = `${i * 55}ms`;
+      layerEl.appendChild(sp);
+      setTimeout(() => sp.remove(), 950);
+    }
+  }
+
+  function mountShieldDome(cardEl, shattered = false) {
+    if (!cardEl) return null;
+    const dome = document.createElement('div');
+    dome.className = 'fighter-shield-dome' + (shattered ? ' is-shattering' : '');
+    cardEl.appendChild(dome);
+    setTimeout(() => dome.remove(), shattered ? 600 : 950);
+    return dome;
+  }
+
+  function triggerCardAnim(cardEl, className, ms = 520, strikeColor = null) {
     if (!cardEl) return;
+    if (strikeColor) cardEl.style.setProperty('--strike-col', strikeColor);
     cardEl.classList.remove(className);
     void cardEl.offsetWidth;
     cardEl.classList.add(className);
     setTimeout(() => cardEl.classList.remove(className), ms);
   }
 
-  function playTurnAnimations(battle) {
-    const lt = battle && battle.state && battle.state.last_turn;
-    if (!lt) return;
+  function animateHpTransition(cardEl, fromHp, toHp, maxHp) {
+    if (!cardEl) return;
+    const fill = cardEl.querySelector('.fighter-hp-fill');
+    const trail = cardEl.querySelector('.fighter-hp-trail');
+    const numEl = cardEl.querySelector('.fighter-hp-num');
+    const fromPct = Math.max(0, Math.min(100, Math.round((fromHp / Math.max(1, maxHp)) * 100)));
+    const toPct = Math.max(0, Math.min(100, Math.round((toHp / Math.max(1, maxHp)) * 100)));
 
-    const mySide = getMySide(battle);
-    const myCard = document.getElementById('battle-me-card');
-    const oppCard = document.getElementById('battle-opp-card');
-    const myFx = document.getElementById('battle-me-fx');
-    const oppFx = document.getElementById('battle-opp-fx');
+    if (trail) {
+      trail.style.transition = 'none';
+      trail.style.width = `${fromPct}%`;
+      void trail.offsetWidth;
+      trail.style.transition = '';
+      trail.style.width = `${toPct}%`;
+    }
+    if (fill) {
+      fill.style.width = `${toPct}%`;
+      fill.classList.toggle('is-low', toPct <= 25);
+      fill.classList.toggle('is-mid', toPct > 25 && toPct <= 50);
+    }
+    if (numEl && fromHp !== toHp) {
+      const start = performance.now();
+      const dur = 360;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = Math.round(fromHp + (toHp - fromHp) * eased);
+        numEl.textContent = `${cur} / ${maxHp} HP`;
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }
+
+  function describeRevealedAction(action, bird) {
+    const spec = getMoveSpec(bird);
+    if (action === 'attack1') return `⚔ ${spec.move1Name}`;
+    if (action === 'attack2') return `✦ ${spec.move2Name} (-${spec.move2Cost}⚡)`;
+    if (action === 'guard') return '🛡 Tüy Kalkanı (+2⚡)';
+    if (action === 'switch') return '🔄 Kuş Değiştirdi';
+    return '⚔ Saldırı';
+  }
+
+  function playChoreographedTurn(prevBattle, nextBattle) {
+    const lt = nextBattle && nextBattle.state && nextBattle.state.last_turn;
+    if (!lt || !prevBattle || !prevBattle.state) {
+      renderAllBattleUI();
+      return;
+    }
+
+    clearAnimTimers();
+    battleState.isAnimating = true;
+
+    const mySide = getMySide(nextBattle);
+    const oppSide = mySide === 'p1' ? 'p2' : 'p1';
+
+    const prevMe = prevBattle.state[mySide];
+    const prevOpp = prevBattle.state[oppSide];
+    const nextMe = nextBattle.state[mySide];
+    const nextOpp = nextBattle.state[oppSide];
 
     const myAct = mySide === 'p1' ? lt.p1_action : lt.p2_action;
     const oppAct = mySide === 'p1' ? lt.p2_action : lt.p1_action;
@@ -1029,39 +1260,243 @@
     const oppHeal = mySide === 'p1' ? lt.p2_heal : lt.p1_heal;
     const myTag = mySide === 'p1' ? lt.p1_tag : lt.p2_tag;
     const oppTag = mySide === 'p1' ? lt.p2_tag : lt.p1_tag;
+    const myKo = mySide === 'p1' ? lt.p1_ko : lt.p2_ko;
+    const oppKo = mySide === 'p1' ? lt.p2_ko : lt.p1_ko;
 
-    if (myAct === 'attack1' || myAct === 'attack2') triggerCardAnim(myCard, 'is-lunge-up', 420);
-    if (oppAct === 'attack1' || oppAct === 'attack2') triggerCardAnim(oppCard, 'is-lunge-down', 420);
-    if (myAct === 'guard') {
-      triggerCardAnim(myCard, 'is-shield', 850);
-      spawnFxPopup(myFx, '🛡 KALKAN', 'is-shield');
+    // Identify acting birds (after switch if any)
+    const myActingIdx = myAct === 'switch' ? nextMe.active : prevMe.active;
+    const oppActingIdx = oppAct === 'switch' ? nextOpp.active : prevOpp.active;
+    const myPrevBird = prevMe.team[myActingIdx] || prevMe.team[prevMe.active];
+    const oppPrevBird = prevOpp.team[oppActingIdx] || prevOpp.team[prevOpp.active];
+    const myPostBird = nextMe.team[myActingIdx] || nextMe.team[nextMe.active];
+    const oppPostBird = nextOpp.team[oppActingIdx] || nextOpp.team[nextOpp.active];
+
+    const mySpendCost = myAct === 'attack2' ? (myPrevBird.rarity === 'legendary' ? 3 : 2) : 0;
+    const oppSpendCost = oppAct === 'attack2' ? (oppPrevBird.rarity === 'legendary' ? 3 : 2) : 0;
+    const myEnergyAfterSpend = Math.max(0, prevMe.energy - mySpendCost);
+    const oppEnergyAfterSpend = Math.max(0, prevOpp.energy - oppSpendCost);
+    const oppDrainedMe = oppAct === 'attack1' && oppPrevBird.bird_id === 'bird-56';
+    const meDrainedOpp = myAct === 'attack1' && myPrevBird.bird_id === 'bird-56';
+
+    // Lock UI controls immediately while keeping pre-turn visuals mounted
+    renderScoreboardAndAuth();
+    const padEl = document.getElementById('battle-action-pad');
+    if (padEl) padEl.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+
+    const stageEl = document.querySelector('#battle-arena .battle-stage');
+    const myCard = document.getElementById('battle-me-card');
+    const oppCard = document.getElementById('battle-opp-card');
+    const myFx = document.getElementById('battle-me-fx');
+    const oppFx = document.getElementById('battle-opp-fx');
+    const myEnergyEl = document.getElementById('battle-me-energy');
+    const oppEnergyEl = document.getElementById('battle-opp-energy');
+    const revealEl = document.getElementById('battle-clash-reveal');
+    const latestEl = document.getElementById('battle-log-latest');
+
+    // BEAT 0 (0ms): Reveal both secret moves side by side!
+    if (revealEl) {
+      revealEl.classList.remove('hidden');
+      revealEl.innerHTML = `
+        <span class="clash-move-pill is-me">${nextMe.name}: ${describeRevealedAction(myAct, myPrevBird)}</span>
+        <span class="clash-move-vs">VS</span>
+        <span class="clash-move-pill">${nextOpp.name}: ${describeRevealedAction(oppAct, oppPrevBird)}</span>
+      `;
     }
-    if (oppAct === 'guard') {
-      triggerCardAnim(oppCard, 'is-shield', 850);
-      spawnFxPopup(oppFx, '🛡 KALKAN', 'is-shield');
+    if (latestEl && Array.isArray(lt.events) && lt.events.length > 0) {
+      latestEl.textContent = lt.events.slice(0, 2).join(' • ');
     }
 
-    setTimeout(() => {
-      if (oppDmgTaken > 0) {
-        triggerCardAnim(oppCard, 'is-hit', 460);
-        spawnFxPopup(oppFx, `-${oppDmgTaken}`, 'is-dmg');
+    // BEAT 1 (60ms): Energy Spend Burst + Switches + Guard Shield Dome
+    scheduleAnim(() => {
+      if (mySpendCost > 0) {
+        renderEnergyBar(myEnergyEl, myEnergyAfterSpend, { spendFrom: prevMe.energy });
+        triggerCardAnim(myEnergyEl, 'is-spending-bar', 560);
+        spawnEnergyDelta(myEnergyEl, `-${mySpendCost}⚡`, 'is-spend');
+        BattleSfx.play('energySpend');
       }
-      if (oppTag && oppTag !== 'KALKAN') spawnFxPopup(oppFx, oppTag, 'is-tag');
-      if (oppHeal > 0) {
-        triggerCardAnim(oppCard, 'is-heal', 750);
-        spawnFxPopup(oppFx, `+${oppHeal} HP`, 'is-heal');
+      if (oppSpendCost > 0) {
+        renderEnergyBar(oppEnergyEl, oppEnergyAfterSpend, { spendFrom: prevOpp.energy });
+        triggerCardAnim(oppEnergyEl, 'is-spending-bar', 560);
+        spawnEnergyDelta(oppEnergyEl, `-${oppSpendCost}⚡`, 'is-spend');
+        if (mySpendCost === 0) BattleSfx.play('energySpend');
       }
 
-      if (myDmgTaken > 0) {
-        triggerCardAnim(myCard, 'is-hit', 460);
-        spawnFxPopup(myFx, `-${myDmgTaken}`, 'is-dmg');
+      if (myAct === 'switch') {
+        triggerCardAnim(myCard, 'is-switch-out', 220);
+        scheduleAnim(() => {
+          renderFighterCard(myCard, myPrevBird, oppPrevBird, true);
+          triggerCardAnim(myCard, 'is-switch-in', 360);
+          spawnFxPopup(myFx, '🔄 DEĞİŞTİ', 'is-shield');
+        }, 180);
       }
-      if (myTag && myTag !== 'KALKAN') spawnFxPopup(myFx, myTag, 'is-tag');
+      if (oppAct === 'switch') {
+        triggerCardAnim(oppCard, 'is-switch-out', 220);
+        scheduleAnim(() => {
+          renderFighterCard(oppCard, oppPrevBird, myPrevBird, false);
+          triggerCardAnim(oppCard, 'is-switch-in', 360);
+          spawnFxPopup(oppFx, '🔄 DEĞİŞTİ', 'is-shield');
+        }, 180);
+      }
+
+      if (myAct === 'guard') {
+        triggerCardAnim(myCard, 'is-shield', 880);
+        mountShieldDome(myCard, false);
+        spawnFxPopup(myFx, '🛡 KALKAN', 'is-shield');
+        BattleSfx.play('shield');
+      }
+      if (oppAct === 'guard') {
+        triggerCardAnim(oppCard, 'is-shield', 880);
+        mountShieldDome(oppCard, false);
+        spawnFxPopup(oppFx, '🛡 KALKAN', 'is-shield');
+        if (myAct !== 'guard') BattleSfx.play('shield');
+      }
+    }, 60);
+
+    // BEAT 2 (300ms): Attack Lunges -> Impact Slash, Guard Shatter, Evade, Trail HP Drop & Arena Shake
+    scheduleAnim(() => {
+      const myColor = TYPE_COLORS[myPrevBird.type] || '#60a5fa';
+      const oppColor = TYPE_COLORS[oppPrevBird.type] || '#a855f7';
+
+      if (myAct === 'attack1' || myAct === 'attack2') {
+        triggerCardAnim(myCard, 'is-strike-up', 460, myColor);
+      }
+      if (oppAct === 'attack1' || oppAct === 'attack2') {
+        triggerCardAnim(oppCard, 'is-strike-down', 460, oppColor);
+      }
+
+      // Impact moment (+150ms into lunge)
+      scheduleAnim(() => {
+        let anyHeavy = false;
+        let anyHit = false;
+
+        // Player hitting Opponent
+        if (myAct === 'attack1' || myAct === 'attack2') {
+          if (oppTag === 'KAÇINDI!') {
+            triggerCardAnim(oppCard, 'is-evade-dodge', 480);
+            spawnFxPopup(oppFx, '💨 KAÇINDI!', 'is-shield');
+            BattleSfx.play('evade');
+          } else if (oppDmgTaken > 0) {
+            const isHeavy = oppDmgTaken >= 100 || oppTag === 'KALKAN KIRILDI!' || oppTag === 'KRİTİK!';
+            if (isHeavy) anyHeavy = true;
+            else anyHit = true;
+
+            if (oppTag === 'KALKAN KIRILDI!') {
+              mountShieldDome(oppCard, true);
+              BattleSfx.play('shatter');
+            }
+
+            spawnImpactFX(oppFx, myColor, isHeavy);
+            triggerCardAnim(oppCard, isHeavy ? 'is-hit-heavy' : 'is-hit', isHeavy ? 560 : 460);
+            animateHpTransition(oppCard, oppPrevBird.hp, Math.max(0, oppPrevBird.hp - oppDmgTaken), oppPrevBird.max_hp);
+            spawnFxPopup(oppFx, `-${oppDmgTaken}`, isHeavy ? 'is-dmg is-heavy' : 'is-dmg');
+            if (oppTag && oppTag !== 'KALKAN') spawnFxPopup(oppFx, oppTag, 'is-tag');
+          }
+          if (meDrainedOpp) {
+            triggerCardAnim(oppEnergyEl, 'is-drained-bar', 540);
+            renderEnergyBar(oppEnergyEl, Math.max(0, oppEnergyAfterSpend - 1), { drainFrom: oppEnergyAfterSpend });
+            spawnEnergyDelta(oppEnergyEl, '-1⚡ ÇALINDI!', 'is-drain');
+            BattleSfx.play('energyDrain');
+          }
+        }
+
+        // Opponent hitting Player
+        if (oppAct === 'attack1' || oppAct === 'attack2') {
+          if (myTag === 'KAÇINDI!') {
+            triggerCardAnim(myCard, 'is-evade-dodge', 480);
+            spawnFxPopup(myFx, '💨 KAÇINDI!', 'is-shield');
+            BattleSfx.play('evade');
+          } else if (myDmgTaken > 0) {
+            const isHeavy = myDmgTaken >= 100 || myTag === 'KALKAN KIRILDI!' || myTag === 'KRİTİK!';
+            if (isHeavy) anyHeavy = true;
+            else anyHit = true;
+
+            if (myTag === 'KALKAN KIRILDI!') {
+              mountShieldDome(myCard, true);
+              BattleSfx.play('shatter');
+            }
+
+            spawnImpactFX(myFx, oppColor, isHeavy);
+            triggerCardAnim(myCard, isHeavy ? 'is-hit-heavy' : 'is-hit', isHeavy ? 560 : 460);
+            animateHpTransition(myCard, myPrevBird.hp, Math.max(0, myPrevBird.hp - myDmgTaken), myPrevBird.max_hp);
+            spawnFxPopup(myFx, `-${myDmgTaken}`, isHeavy ? 'is-dmg is-heavy' : 'is-dmg');
+            if (myTag && myTag !== 'KALKAN') spawnFxPopup(myFx, myTag, 'is-tag');
+          }
+          if (oppDrainedMe) {
+            triggerCardAnim(myEnergyEl, 'is-drained-bar', 540);
+            renderEnergyBar(myEnergyEl, Math.max(0, myEnergyAfterSpend - 1), { drainFrom: myEnergyAfterSpend });
+            spawnEnergyDelta(myEnergyEl, '-1⚡ ÇALINDI!', 'is-drain');
+            BattleSfx.play('energyDrain');
+          }
+        }
+
+        if (anyHeavy) {
+          triggerCardAnim(stageEl, 'is-heavy-shake', 460);
+          BattleSfx.play('heavyHit');
+        } else if (anyHit) {
+          triggerCardAnim(stageEl, 'is-light-shake', 300);
+          BattleSfx.play('hit');
+        }
+      }, 150);
+    }, 300);
+
+    // BEAT 3 (760ms): Healing Sparkles & Knockout Falls
+    scheduleAnim(() => {
       if (myHeal > 0) {
         triggerCardAnim(myCard, 'is-heal', 750);
+        spawnHealSparkles(myFx);
         spawnFxPopup(myFx, `+${myHeal} HP`, 'is-heal');
+        animateHpTransition(myCard, Math.max(0, myPrevBird.hp - myDmgTaken), myPostBird.hp, myPrevBird.max_hp);
+        BattleSfx.play('heal');
       }
-    }, 180);
+      if (oppHeal > 0) {
+        triggerCardAnim(oppCard, 'is-heal', 750);
+        spawnHealSparkles(oppFx);
+        spawnFxPopup(oppFx, `+${oppHeal} HP`, 'is-heal');
+        animateHpTransition(oppCard, Math.max(0, oppPrevBird.hp - oppDmgTaken), oppPostBird.hp, oppPrevBird.max_hp);
+        if (myHeal === 0) BattleSfx.play('heal');
+      }
+
+      if (myKo) {
+        triggerCardAnim(myCard, 'is-ko-fall', 480);
+        spawnFxPopup(myFx, '💥 NAKAVT!', 'is-ko');
+      }
+      if (oppKo) {
+        triggerCardAnim(oppCard, 'is-ko-fall', 480);
+        spawnFxPopup(oppFx, '💥 NAKAVT!', 'is-ko');
+      }
+    }, 760);
+
+    // BEAT 4 (1040ms): End-of-Turn Energy Recharge Pop (+1⚡ / +2⚡)!
+    scheduleAnim(() => {
+      const myBeforeGain = Math.max(0, myEnergyAfterSpend - (oppDrainedMe ? 1 : 0));
+      const oppBeforeGain = Math.max(0, oppEnergyAfterSpend - (meDrainedOpp ? 1 : 0));
+      const myGain = nextMe.energy - myBeforeGain;
+      const oppGain = nextOpp.energy - oppBeforeGain;
+
+      if (myGain > 0) {
+        renderEnergyBar(myEnergyEl, nextMe.energy, { gainFrom: myBeforeGain });
+        triggerCardAnim(myEnergyEl, 'is-gaining-bar', 560);
+        spawnEnergyDelta(myEnergyEl, `+${myGain}⚡`, 'is-gain');
+        BattleSfx.play('energyGain');
+      }
+      if (oppGain > 0) {
+        renderEnergyBar(oppEnergyEl, nextOpp.energy, { gainFrom: oppBeforeGain });
+        triggerCardAnim(oppEnergyEl, 'is-gaining-bar', 560);
+        spawnEnergyDelta(oppEnergyEl, `+${oppGain}⚡`, 'is-gain');
+      }
+    }, 1040);
+
+    // BEAT 5 (1340ms): Finalize exact post-turn state & unlock action pad
+    scheduleAnim(() => {
+      battleState.isAnimating = false;
+      renderAllBattleUI();
+      if (myKo && nextBattle.status === 'active') triggerCardAnim(document.getElementById('battle-me-card'), 'is-switch-in', 360);
+      if (oppKo && nextBattle.status === 'active') triggerCardAnim(document.getElementById('battle-opp-card'), 'is-switch-in', 360);
+      if (nextBattle.status === 'finished') {
+        const myId = nextMe.id;
+        if (nextBattle.winner_id === myId) BattleSfx.play('victory');
+      }
+    }, 1340);
   }
 
   // ==================== Master Render ====================
@@ -1210,18 +1645,20 @@
         return;
       }
 
-      applyBattleSnapshot(res.battle, res.resolved ? null : (res.my_pending_move || move));
+      const animating = applyBattleSnapshot(res.battle, res.resolved ? null : (res.my_pending_move || move));
       if (!res.resolved) {
         toast('Hamlen gizli kilitlendi!');
       } else if (res.battle && res.battle.status === 'finished') {
-        fetchBattleHub(true);
+        setTimeout(() => fetchBattleHub(true), 1450);
       }
+      if (!animating) renderAllBattleUI();
       schedulePolling();
     } catch {
       toast('Hamle gönderilirken bağlantı hatası oluştu');
+      renderAllBattleUI();
     } finally {
       battleState.isBusy = false;
-      renderAllBattleUI();
+      if (!battleState.isAnimating) renderAllBattleUI();
     }
   }
 
@@ -1303,9 +1740,8 @@
   }
 
   function startDemoBattle() {
-    const app = getAppBridge();
-    if (app) app.switchView('battle');
-
+    clearAnimTimers();
+    stopPolling();
     battleState.isDemo = true;
     battleState.switchTrayOpen = false;
     battleState.logExpanded = false;
@@ -1343,7 +1779,8 @@
     };
 
     battleState.currentBattle = demoBattle;
-    stopPolling();
+    const app = getAppBridge();
+    if (app) app.switchView('battle');
     renderAllBattleUI();
   }
 
@@ -1407,19 +1844,24 @@
     b1.hp = Math.max(0, b1.hp - dmg2to1 + heal1);
     b2.hp = Math.max(0, b2.hp - dmg1to2 + heal2);
 
+    let ko1 = false, ko2 = false;
     if (b1.hp <= 0) {
+      ko1 = true;
       const nxt = p1.team.findIndex((x) => x.hp > 0);
       if (nxt !== -1) p1.active = nxt;
       events.push(`${b1.name} nakavt oldu!`);
     }
     if (b2.hp <= 0) {
+      ko2 = true;
       const nxt = p2.team.findIndex((x) => x.hp > 0);
       if (nxt !== -1) p2.active = nxt;
       events.push(`${b2.name} nakavt oldu!`);
     }
 
-    p1.energy = Math.min(4, p1.energy + (g1 ? 2 : 1));
-    p2.energy = Math.min(4, p2.energy + (g2 ? 2 : 1));
+    const drainFrom1 = m2.type === 'attack1' && b2.bird_id === 'bird-56' ? 1 : 0;
+    const drainFrom2 = m1.type === 'attack1' && b1.bird_id === 'bird-56' ? 1 : 0;
+    p1.energy = Math.max(0, Math.min(4, p1.energy + (g1 ? 2 : 1) - drainFrom1));
+    p2.energy = Math.max(0, Math.min(4, p2.energy + (g2 ? 2 : 1) - drainFrom2));
 
     const alive1 = p1.team.filter((x) => x.hp > 0).length;
     const alive2 = p2.team.filter((x) => x.hp > 0).length;
@@ -1447,19 +1889,39 @@
           p2_heal: heal2,
           p1_tag: tag1,
           p2_tag: tag2,
+          p1_ko: ko1,
+          p2_ko: ko2,
           events
         },
         history: [...events, ...(b.state.history || [])].slice(0, 10)
       }
     };
 
-    applyBattleSnapshot(nextBattle, null);
-    renderAllBattleUI();
+    const animating = applyBattleSnapshot(nextBattle, null);
+    if (!animating) renderAllBattleUI();
   }
 
   // ==================== Event Wiring & Init ====================
 
+  function updateSfxButtonUI() {
+    const btn = document.getElementById('btn-battle-sfx');
+    if (!btn) return;
+    btn.textContent = BattleSfx.enabled ? '🔊 Ses Açık' : '🔇 Sessiz';
+    btn.setAttribute('aria-pressed', String(BattleSfx.enabled));
+  }
+
   function wireBattleEvents() {
+    updateSfxButtonUI();
+    const sfxBtn = document.getElementById('btn-battle-sfx');
+    if (sfxBtn) {
+      sfxBtn.addEventListener('click', () => {
+        BattleSfx.enabled = !BattleSfx.enabled;
+        try { localStorage.setItem(SFX_KEY, BattleSfx.enabled ? '1' : '0'); } catch {}
+        updateSfxButtonUI();
+        if (BattleSfx.enabled) BattleSfx.play('energyGain');
+      });
+    }
+
     document.getElementById('btn-battle-rules').addEventListener('click', () => {
       const app = getAppBridge();
       if (app) app.openModal('modal-battle-rules');

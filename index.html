@@ -19,9 +19,10 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=61" />
-  <link rel="stylesheet" href="cards.css?v=61" />
-  <link rel="stylesheet" href="battle.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=62" />
+  <link rel="stylesheet" href="cards.css?v=62" />
+  <link rel="stylesheet" href="battle.css?v=62" />
+  <link rel="stylesheet" href="profile.css?v=62" />
 </head>
 <body>
   <header class="app-header">
@@ -112,6 +113,21 @@
             <line x1="3" y1="19" x2="5" y2="21" />
           </svg>
           <span>Savaş</span>
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          id="tab-profile"
+          role="tab"
+          aria-selected="false"
+          aria-controls="view-profile"
+          data-view="profile"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span>Profil</span>
         </button>
       </nav>
 
@@ -615,7 +631,10 @@
             <span class="battle-mode-badge" id="battle-mode-badge">CANLI 1V1</span>
             <span class="battle-turn-badge" id="battle-turn-badge">Tur 1</span>
           </div>
-          <button type="button" class="btn btn-ghost btn-xs" id="btn-battle-forfeit">Maçtan Çık</button>
+          <div class="battle-arena-controls">
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-battle-sfx" title="Savaş ses efektlerini aç/kapat" aria-pressed="true">🔊 Ses Açık</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-battle-forfeit">Maçtan Çık</button>
+          </div>
         </div>
 
         <div class="battle-stage card">
@@ -640,6 +659,7 @@
 
           <!-- Center Clash Banner & Log -->
           <div class="battle-clash-strip" id="battle-clash-banner">
+            <div class="battle-clash-reveal hidden" id="battle-clash-reveal"></div>
             <div class="battle-clash-status" id="battle-clash-status">Hamleni gizli seç — iki taraf aynı anda açılır!</div>
             <div class="battle-log-row">
               <div class="battle-log-latest" id="battle-log-latest"></div>
@@ -689,6 +709,107 @@
             <button type="button" class="btn btn-secondary" id="btn-battle-back-lobby">Lobiye Dön</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROFILE & 3D SHOWCASE VIEW ==================== -->
+    <section id="view-profile" class="view-section hidden" role="tabpanel" aria-labelledby="tab-profile">
+      <!-- Profile Switcher Bar -->
+      <div class="profile-topbar">
+        <div class="album-switcher" role="tablist" aria-label="Profil seçimi">
+          <button type="button" class="album-tab is-active" id="profile-tab-omerkus" role="tab" aria-selected="true" data-profile-tab="omerkus">
+            <span class="album-tab-name">Ömerkuş</span>
+            <span class="album-tab-you hidden" id="profile-you-omerkus">Sen</span>
+          </button>
+          <button type="button" class="album-tab" id="profile-tab-cansukus" role="tab" aria-selected="false" data-profile-tab="cansukus">
+            <span class="album-tab-name">Cansukuş</span>
+            <span class="album-tab-you hidden" id="profile-you-cansukus">Sen</span>
+          </button>
+        </div>
+
+        <div class="profile-top-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-profile-refresh" title="Profili yenile">Yenile</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-profile-auth">Giriş Yap</button>
+        </div>
+      </div>
+
+      <!-- Profile Hero Banner -->
+      <div class="profile-hero card" id="profile-hero-card">
+        <div class="profile-hero-glow" aria-hidden="true"></div>
+        <div class="profile-identity">
+          <div class="profile-avatar-ring" id="profile-avatar-ring">
+            <div class="profile-avatar" id="profile-avatar"></div>
+          </div>
+          <div class="profile-id-meta">
+            <div class="profile-name-row">
+              <h1 class="profile-name" id="profile-display-name">Ömerkuş</h1>
+              <span class="profile-rank-pill" id="profile-rank-pill">Kuşkito Koleksiyoncusu</span>
+            </div>
+            <p class="profile-bio" id="profile-bio-text"></p>
+            <div class="profile-kpi-strip" id="profile-kpi-strip"></div>
+          </div>
+        </div>
+
+        <div class="profile-hero-cta">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-profile-edit-showcase">Vitrini Düzenle</button>
+        </div>
+      </div>
+
+      <!-- 3D Favorite 3-Card Pedestal Showcase ("Benim En İyi 3'lüm") -->
+      <div class="profile-showcase card" id="profile-showcase-section">
+        <div class="profile-showcase-head">
+          <div>
+            <span class="tcg-brand-pill">✦ FAVORİ 3 KART VİTRİNİ</span>
+            <h2 class="profile-section-title" id="profile-showcase-title">Benim En İyi 3'lüm</h2>
+            <p class="profile-section-sub">Kartların üzerinde gezdirerek 3D parlaklığı incele • Büyütmek için tıkla</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs hidden" id="btn-profile-edit-showcase-2">Düzenle</button>
+        </div>
+
+        <div class="profile-showcase-stage" id="profile-showcase-stage"></div>
+      </div>
+
+      <!-- Stats & Saved Battle Deck Grid -->
+      <div class="profile-stats-grid">
+        <div class="profile-panel card">
+          <div class="profile-panel-head">
+            <h3 class="profile-panel-title">Koleksiyon Özeti</h3>
+            <span class="profile-panel-badge" id="profile-col-pct">%0</span>
+          </div>
+          <div class="profile-progress-track">
+            <div class="profile-progress-fill" id="profile-col-bar" style="width: 0%"></div>
+          </div>
+          <p class="profile-panel-sub" id="profile-col-summary">0 / 60 benzersiz kart • 0 paket açıldı</p>
+          <div class="profile-rarity-rows" id="profile-rarity-rows"></div>
+        </div>
+
+        <div class="profile-panel card">
+          <div class="profile-panel-head">
+            <h3 class="profile-panel-title">Arena &amp; 7★ Savunma Destesi</h3>
+            <span class="profile-panel-badge" id="profile-winrate-badge">0 Maç</span>
+          </div>
+          <div class="profile-battle-kpis" id="profile-battle-kpis"></div>
+          <div class="profile-deck-preview" id="profile-deck-preview"></div>
+          <button type="button" class="btn btn-secondary btn-sm profile-deck-cta" id="btn-profile-go-battle">Savaş Arenasına Git</button>
+        </div>
+      </div>
+
+      <!-- Achievements / Badges -->
+      <div class="profile-panel card">
+        <div class="profile-panel-head">
+          <h3 class="profile-panel-title">Kuşkito Rozetleri</h3>
+          <span class="profile-panel-badge" id="profile-badges-count">0 / 6</span>
+        </div>
+        <div class="profile-badges-grid" id="profile-badges-grid"></div>
+      </div>
+
+      <!-- Recent Obtained Cards -->
+      <div class="profile-panel card" id="profile-recent-card">
+        <div class="profile-panel-head">
+          <h3 class="profile-panel-title">Son Açılan Kartlar</h3>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-profile-open-album">Tüm Albümü Gör →</button>
+        </div>
+        <div class="profile-recent-grid" id="profile-recent-grid"></div>
       </div>
     </section>
   </main>
@@ -1151,12 +1272,46 @@
     </div>
   </div>
 
+  <!-- Profile Showcase & Bio Editor Modal -->
+  <div class="modal-backdrop hidden" id="modal-profile-showcase" role="dialog" aria-modal="true" aria-labelledby="showcase-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="showcase-modal-title">Favori 3 Kart Vitrini &amp; Profil Sözü</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-profile-showcase" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body showcase-editor-body">
+        <div class="form-field">
+          <label for="profile-bio-input">Profil Sözü (İsteğe bağlı, maks 80 karakter)</label>
+          <input type="text" id="profile-bio-input" class="text-input" maxlength="80" placeholder="Örn: Efsanevi kuşların tek efendisi!" />
+        </div>
+
+        <div class="showcase-editor-slots-wrap">
+          <span class="showcase-editor-label">Vitrin Sırası (1. Kart Merkezde &amp; Avatar Olur)</span>
+          <div class="showcase-editor-slots" id="showcase-editor-slots"></div>
+        </div>
+
+        <div class="showcase-editor-picker-head">
+          <span class="showcase-editor-label">Açık Kartlarından Seç</span>
+          <div class="battle-picker-filters" id="showcase-picker-filters"></div>
+        </div>
+        <div class="showcase-picker-grid" id="showcase-picker-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-profile-showcase">Vazgeç</button>
+        <button type="button" class="btn btn-primary" id="btn-showcase-save">Vitrini Kaydet</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script defer src="birds-data.js?v=61"></script>
-  <script defer src="app.js?v=61"></script>
-  <script defer src="cards.js?v=61"></script>
-  <script defer src="battle.js?v=61"></script>
+  <script defer src="birds-data.js?v=62"></script>
+  <script defer src="app.js?v=62"></script>
+  <script defer src="cards.js?v=62"></script>
+  <script defer src="battle.js?v=62"></script>
+  <script defer src="profile.js?v=62"></script>
 </body>
 </html>

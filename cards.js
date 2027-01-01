@@ -781,6 +781,9 @@
     if (window.KuskitoBattle && typeof window.KuskitoBattle.onTcgUpdated === 'function') {
       window.KuskitoBattle.onTcgUpdated();
     }
+    if (window.KuskitoProfile && typeof window.KuskitoProfile.onTcgUpdated === 'function') {
+      window.KuskitoProfile.onTcgUpdated();
+    }
   }
 
   // ==================== Live Countdown Timer ====================
@@ -1901,6 +1904,15 @@
     },
     getTypes() {
       return TYPES.slice();
+    },
+    buildCardElement(meta, options) {
+      return buildCardElement(meta, options);
+    },
+    attachGridTilt(slot) {
+      return attachGridTilt(slot);
+    },
+    openInspector(birdId) {
+      return openInspector(birdId);
     },
     openLoginModal(profileId) {
       openLoginModal(profileId);

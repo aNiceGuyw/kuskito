@@ -2146,12 +2146,15 @@
     const isTournament = view === 'tournament';
     const isCards = view === 'cards';
     const isBattle = view === 'battle';
+    const isProfile = view === 'profile';
     document.getElementById('view-tierlist').classList.toggle('hidden', !isTier);
     document.getElementById('view-tournament').classList.toggle('hidden', !isTournament);
     const cardsView = document.getElementById('view-cards');
     if (cardsView) cardsView.classList.toggle('hidden', !isCards);
     const battleView = document.getElementById('view-battle');
     if (battleView) battleView.classList.toggle('hidden', !isBattle);
+    const profileView = document.getElementById('view-profile');
+    if (profileView) profileView.classList.toggle('hidden', !isProfile);
 
     document.querySelectorAll('.mode-tab').forEach((tab) => {
       const active = tab.dataset.view === view;
@@ -2174,6 +2177,8 @@
       window.KuskitoCards.refresh();
     } else if (isBattle && window.KuskitoBattle && typeof window.KuskitoBattle.onEnter === 'function') {
       window.KuskitoBattle.onEnter();
+    } else if (isProfile && window.KuskitoProfile && typeof window.KuskitoProfile.onEnter === 'function') {
+      window.KuskitoProfile.onEnter();
     }
   }
 
