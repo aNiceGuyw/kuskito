@@ -262,15 +262,21 @@
     const rarityKey = (cat && RARITIES[cat.rarity]) ? cat.rarity : fallbackRarity;
     const rarity = RARITIES[rarityKey];
 
+    const custom = (bird && bird.customCard && typeof bird.customCard === 'object') ? bird.customCard : null;
     const h = hashString(`${bird.id}-meta-v1`);
-    const type = TYPES[(h >>> 0) % TYPES.length];
-    const hpStep = ((h >>> 4) % 6) * 10;
-    const hp = rarity.hpBase + hpStep;
 
-    const move1 = LIGHT_MOVES[(h >>> 7) % LIGHT_MOVES.length];
-    const move2 = rarityKey === 'legendary'
-      ? LEGENDARY_MOVES[(h >>> 11) % LEGENDARY_MOVES.length]
-      : HEAVY_MOVES[(h >>> 11) % HEAVY_MOVES.length];
+    const customType = custom && custom.type ? TYPES.find((t) => t.key === custom.type) : null;
+    const type = customType || TYPES[(h >>> 0) % TYPES.length];
+
+    const hpStep = ((h >>> 4) % 6) * 10;
+    const hp = (custom && typeof custom.hp === 'number') ? custom.hp : (rarity.hpBase + hpStep);
+
+    const move1 = (custom && custom.move1) ? custom.move1 : LIGHT_MOVES[(h >>> 7) % LIGHT_MOVES.length];
+    const move2 = (custom && custom.move2)
+      ? custom.move2
+      : (rarityKey === 'legendary'
+        ? LEGENDARY_MOVES[(h >>> 11) % LEGENDARY_MOVES.length]
+        : HEAVY_MOVES[(h >>> 11) % HEAVY_MOVES.length]);
 
     const energyCost2 = rarityKey === 'legendary' ? 3 : rarityKey === 'epic' ? 3 : 2;
     const numStr = String(index + 1).padStart(2, '0');

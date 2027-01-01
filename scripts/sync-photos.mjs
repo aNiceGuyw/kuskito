@@ -48,28 +48,38 @@ for (const file of diskFiles) {
   addedCount += 1;
 }
 
-// Keep only entries whose files exist on disk, sorted by number
+// Keep only entries whose files exist on disk, sorted by number (preserving customCard!)
 const diskSet = new Set(diskFiles);
 catalog = catalog
   .filter((c) => diskSet.has(c.file))
   .sort((a, b) => a.number - b.number)
-  .map((c) => ({
-    id: c.id,
-    number: c.number,
-    name: c.name,
-    file: c.file,
-    rarity: VALID_RARITIES.has(c.rarity) ? c.rarity : 'common'
-  }));
+  .map((c) => {
+    const out = {
+      id: c.id,
+      number: c.number,
+      name: c.name,
+      file: c.file,
+      rarity: VALID_RARITIES.has(c.rarity) ? c.rarity : 'common'
+    };
+    if (c.customCard && typeof c.customCard === 'object') {
+      out.customCard = c.customCard;
+    }
+    return out;
+  });
 
 fs.writeFileSync(catalogFile, JSON.stringify(catalog, null, 2) + '\n', 'utf8');
 
-const entries = catalog.map((c) => ({
-  id: c.id,
-  number: c.number,
-  name: c.name,
-  src: `photos/${encodeURIComponent(c.file).replace(/%2F/g, '/')}`,
-  rarity: c.rarity
-}));
+const entries = catalog.map((c) => {
+  const out = {
+    id: c.id,
+    number: c.number,
+    name: c.name,
+    src: `photos/${encodeURIComponent(c.file).replace(/%2F/g, '/')}`,
+    rarity: c.rarity
+  };
+  if (c.customCard) out.customCard = c.customCard;
+  return out;
+});
 
 const content = `// Otomatik oluşturuldu: ${entries.length} kuş fotoğrafı (${new Date().toISOString()})
 // Tek kaynak: birds-catalog.json — güncellemek için: node scripts/sync-photos.mjs

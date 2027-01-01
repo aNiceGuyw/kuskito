@@ -1,4 +1,4 @@
-// Otomatik oluşturuldu: 60 kuş fotoğrafı (2027-01-01T15:33:50.709Z)
+// Otomatik oluşturuldu: 60 kuş fotoğrafı (2027-01-01T16:17:06.650Z)
 // Tek kaynak: birds-catalog.json — güncellemek için: node scripts/sync-photos.mjs
 (function () {
   window.DEFAULT_BIRDS = [
@@ -14,7 +14,21 @@
     "number": 2,
     "name": "Kuş #02",
     "src": "photos/kus-02.webp",
-    "rarity": "legendary"
+    "rarity": "legendary",
+    "customCard": {
+      "type": "chaos",
+      "hp": 290,
+      "move1": {
+        "name": "180° Şpagat Duruşu",
+        "dmg": "70",
+        "desc": "İki bacağını tam açıp yerçekimine meydan okur."
+      },
+      "move2": {
+        "name": "Efsanevi Şpagat Tekmesi",
+        "dmg": "230",
+        "desc": "Kimsenin beklemediği esneklikle rakibi şoka sokar."
+      }
+    }
   },
   {
     "id": "bird-03",
@@ -329,14 +343,42 @@
     "number": 47,
     "name": "Kuş #47",
     "src": "photos/kus-47.webp",
-    "rarity": "legendary"
+    "rarity": "legendary",
+    "customCard": {
+      "type": "sun",
+      "hp": 280,
+      "move1": {
+        "name": "Dolap Tepesi Nöbeti",
+        "dmg": "60",
+        "desc": "En yüksek köşeden sessizce tüm odayı yargılar."
+      },
+      "move2": {
+        "name": "Yüksekten Pusu Dalışı",
+        "dmg": "220",
+        "desc": "Dolap üstünden tek saniyede kafana iner."
+      }
+    }
   },
   {
     "id": "bird-48",
     "number": 48,
     "name": "Kuş #48",
     "src": "photos/kus-48.webp",
-    "rarity": "legendary"
+    "rarity": "legendary",
+    "customCard": {
+      "type": "fluffy",
+      "hp": 310,
+      "move1": {
+        "name": "Tüy Tacı Selamı",
+        "dmg": "60+",
+        "desc": "Kafasındaki tek tüy düşmezse +50 karizma hasarı."
+      },
+      "move2": {
+        "name": "Kraliyet Tüy Aurası",
+        "dmg": "240",
+        "desc": "Başındaki tüy tacıyla tüm kuşların kralı ilan edilir."
+      }
+    }
   },
   {
     "id": "bird-49",
@@ -350,7 +392,21 @@
     "number": 50,
     "name": "Kuş #50",
     "src": "photos/kus-50.webp",
-    "rarity": "legendary"
+    "rarity": "legendary",
+    "customCard": {
+      "type": "forest",
+      "hp": 270,
+      "move1": {
+        "name": "Mikro Adım",
+        "dmg": "50+",
+        "desc": "O kadar minik ki rakibin ıskalama şansı %50."
+      },
+      "move2": {
+        "name": "Minyatür Kaos Patlaması",
+        "dmg": "210",
+        "desc": "Boyundan 100 kat büyük özgüvenle sahneyi dağıtır."
+      }
+    }
   },
   {
     "id": "bird-51",
@@ -392,7 +448,21 @@
     "number": 56,
     "name": "Kuş #56",
     "src": "photos/kus-56.webp",
-    "rarity": "legendary"
+    "rarity": "legendary",
+    "customCard": {
+      "type": "night",
+      "hp": 300,
+      "move1": {
+        "name": "Camdaki Yansıma",
+        "dmg": "80",
+        "desc": "Kendi yansımasıyla bakışıp derin düşüncelere dalar."
+      },
+      "move2": {
+        "name": "Varoluşsal Bakış",
+        "dmg": "250",
+        "desc": "Pencereden uzaklara bakıp rakibi efkâra sürükler."
+      }
+    }
   },
   {
     "id": "bird-57",
