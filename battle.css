@@ -798,6 +798,8 @@
 }
 
 .battle-stage {
+  position: relative;
+  overflow: hidden;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -807,6 +809,41 @@
     radial-gradient(ellipse at 50% 100%, rgba(168, 85, 247, 0.07), transparent 55%),
     var(--surface);
   transition: transform 0.16s ease;
+}
+
+.battle-ko-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.92), rgba(239, 68, 68, 0.45) 58%, rgba(15, 23, 42, 0.25));
+}
+
+.battle-ko-flash.is-firing {
+  animation: koStageFlash 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes koStageFlash {
+  0%   { opacity: 0; }
+  12%  { opacity: 0.92; }
+  32%  { opacity: 0.35; }
+  50%  { opacity: 0.58; }
+  100% { opacity: 0; }
+}
+
+.battle-sfx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.battle-sfx-btn svg,
+.b-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  vertical-align: -2px;
 }
 
 .battle-stage.is-light-shake {
@@ -878,7 +915,52 @@
 .battle-side-status {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 2-Shield Crest Indicators */
+
+.battle-shields-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.shield-crest {
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--border-strong);
+  opacity: 0.35;
+  transition: transform 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+}
+
+.shield-crest svg {
+  width: 14px;
+  height: 14px;
+}
+
+.shield-crest.is-active {
+  color: #38bdf8;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
+}
+
+.shield-crest.is-consuming {
+  animation: shieldCrestBurn 0.55s ease forwards;
+}
+
+@keyframes shieldCrestBurn {
+  0%   { transform: scale(1); color: #7dd3fc; opacity: 1; }
+  40%  { transform: scale(1.65); color: #ffffff; filter: drop-shadow(0 0 12px #38bdf8); opacity: 1; }
+  100% { transform: scale(0.85); color: var(--border-strong); opacity: 0.3; }
 }
 
 .battle-roster-dots {
@@ -944,56 +1026,61 @@
 }
 
 .energy-pip {
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.92);
   border: 1.5px solid var(--border-strong);
   background: transparent;
+  margin: 0 1px;
   transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .energy-pip.is-filled {
-  background: #facc15;
-  border-color: #eab308;
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
-  transform: scale(1.06);
+  background: linear-gradient(135deg, #fef08a, #eab308);
+  border-color: #fde047;
+  box-shadow: 0 0 9px rgba(250, 204, 21, 0.62);
+  transform: rotate(45deg) scale(1.04);
 }
 
 .energy-pip.is-spending {
-  animation: energyPipSpend 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: energyPipSpend 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .energy-pip.is-drained {
-  animation: energyPipDrain 0.54s ease forwards;
+  animation: energyPipDrain 0.56s ease forwards;
 }
 
 .energy-pip.is-gaining {
-  animation: energyPipGain 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: energyPipGain 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @keyframes energyPipSpend {
-  0%   { background: #fef08a; border-color: #ffffff; transform: scale(1.1); box-shadow: 0 0 10px #facc15; }
-  35%  { background: #f97316; border-color: #fef08a; transform: scale(1.65); box-shadow: 0 0 18px rgba(249, 115, 22, 0.9); }
-  100% { background: transparent; border-color: var(--border-strong); transform: scale(0.95); box-shadow: none; }
+  0%   { background: #fef08a; border-color: #ffffff; transform: rotate(45deg) scale(1.1); box-shadow: 0 0 10px #facc15; }
+  35%  { background: #f97316; border-color: #fef08a; transform: rotate(135deg) scale(1.75); box-shadow: 0 0 20px rgba(249, 115, 22, 0.95); }
+  100% { background: transparent; border-color: var(--border-strong); transform: rotate(180deg) scale(0.88); box-shadow: none; }
 }
 
 @keyframes energyPipDrain {
-  0%   { background: #c084fc; border-color: #e9d5ff; transform: scale(1.3); box-shadow: 0 0 14px #a855f7; }
-  45%  { background: #9333ea; transform: scale(1.55) translateY(-3px); opacity: 0.9; }
-  100% { background: transparent; border-color: var(--border-strong); transform: scale(0.9); opacity: 1; }
+  0%   { background: #c084fc; border-color: #e9d5ff; transform: rotate(45deg) scale(1.3); box-shadow: 0 0 14px #a855f7; }
+  45%  { background: #9333ea; transform: rotate(110deg) scale(1.6) translateY(-4px); opacity: 0.9; }
+  100% { background: transparent; border-color: var(--border-strong); transform: rotate(45deg) scale(0.88); opacity: 1; }
 }
 
 @keyframes energyPipGain {
-  0%   { transform: scale(0.25); opacity: 0.2; background: #ffffff; box-shadow: 0 0 18px #fef08a; }
-  60%  { transform: scale(1.42); opacity: 1; background: #fde047; box-shadow: 0 0 14px rgba(250, 204, 21, 0.9); }
-  100% { transform: scale(1.06); opacity: 1; background: #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+  0%   { transform: rotate(0deg) scale(0.2); opacity: 0.15; background: #ffffff; box-shadow: 0 0 18px #fef08a; }
+  60%  { transform: rotate(65deg) scale(1.48); opacity: 1; background: #fde047; box-shadow: 0 0 16px rgba(250, 204, 21, 0.95); }
+  100% { transform: rotate(45deg) scale(1.04); opacity: 1; background: linear-gradient(135deg, #fef08a, #eab308); box-shadow: 0 0 9px rgba(250, 204, 21, 0.62); }
 }
 
 .energy-delta-pop {
   position: absolute;
   right: 6px;
-  top: -8px;
+  top: -10px;
   z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11.5px;
@@ -1001,7 +1088,12 @@
   white-space: nowrap;
   pointer-events: none;
   box-shadow: var(--shadow-sm);
-  animation: energyFloatPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: energyFloatPop 1.08s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.energy-delta-pop svg {
+  width: 11px;
+  height: 11px;
 }
 
 .energy-delta-pop.is-spend {
@@ -1027,11 +1119,20 @@
 }
 
 .energy-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   font-size: 11.5px;
   font-weight: 800;
   color: var(--text-secondary);
-  margin-left: 3px;
+  margin-left: 4px;
   font-variant-numeric: tabular-nums;
+}
+
+.energy-label svg {
+  width: 11px;
+  height: 11px;
+  color: #eab308;
 }
 
 /* Fighter Combat Card */
@@ -1100,7 +1201,8 @@
 .fighter-name-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  flex-wrap: wrap;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -1108,8 +1210,6 @@
   font-size: 16px;
   font-weight: 900;
   color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -1199,9 +1299,45 @@
   color: var(--text-secondary);
 }
 
+.fighter-spd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fighter-spd-chip svg {
+  width: 11px;
+  height: 11px;
+  color: var(--accent);
+}
+
+.fighter-spd-chip.is-boosted {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.fighter-role-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .fighter-buff-pill.is-focus  { background: var(--gold-bg); color: var(--gold-text); border-color: rgba(234, 179, 8, 0.45); }
 .fighter-buff-pill.is-evade  { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
 .fighter-buff-pill.is-weak   { background: var(--danger-soft); color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
+.fighter-buff-pill.is-armor  { background: rgba(244, 114, 182, 0.16); color: #f472b6; border-color: rgba(244, 114, 182, 0.45); }
+.fighter-buff-pill.is-speed  { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.5); }
 
 /* Combat Clash Animations */
 
@@ -1328,12 +1464,14 @@
 }
 
 @keyframes battleKoFall {
-  0%   { opacity: 1; transform: translateY(0) rotate(0deg); filter: grayscale(0); }
-  40%  { opacity: 0.85; transform: translateY(4px) rotate(-2deg); filter: grayscale(0.6); }
-  100% { opacity: 0.35; transform: translateY(14px) scale(0.94) rotate(-3deg); filter: grayscale(1); }
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+  14%  { opacity: 1; transform: translate3d(-10px, -12px, 0) scale(1.06) rotate(-4deg); filter: brightness(2.6) contrast(1.4); }
+  30%  { opacity: 1; transform: translate3d(12px, -6px, 0) scale(1.02) rotate(5deg); filter: brightness(1.6) saturate(0.4); }
+  55%  { opacity: 0.85; transform: translate3d(-6px, 8px, 0) scale(0.96) rotate(-6deg); filter: grayscale(0.8); }
+  100% { opacity: 0.22; transform: translate3d(0, 26px, 0) scale(0.88) rotate(-8deg); filter: grayscale(1) brightness(0.7); }
 }
 
-/* Shield Dome, Impact Slash & Heal Sparkles */
+/* Bespoke Drawn SVG Shield Dome, Fracture Shards & Element Effects */
 
 .fighter-shield-dome {
   position: absolute;
@@ -1341,70 +1479,144 @@
   border-radius: var(--radius-md);
   pointer-events: none;
   z-index: 4;
-  background: linear-gradient(125deg, rgba(56, 189, 248, 0.24), rgba(14, 165, 233, 0.08) 45%, rgba(125, 211, 252, 0.28));
-  border: 2px solid rgba(56, 189, 248, 0.78);
-  animation: shieldDomeIn 0.88s ease forwards;
+  overflow: hidden;
+  border: 2px solid rgba(56, 189, 248, 0.82);
+  background: linear-gradient(125deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.06) 45%, rgba(125, 211, 252, 0.26));
+  animation: shieldDomeIn 0.92s ease forwards;
+}
+
+.fighter-shield-dome svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
 }
 
 .fighter-shield-dome.is-shattering {
-  animation: shieldShatter 0.55s ease forwards;
+  animation: shieldShatter 0.58s ease forwards;
   border-color: #fde047;
-  background: radial-gradient(circle at center, rgba(254, 240, 138, 0.55), rgba(239, 68, 68, 0.28));
+  background: radial-gradient(circle at center, rgba(254, 240, 138, 0.55), rgba(239, 68, 68, 0.24));
 }
 
-@keyframes shieldDomeIn {
-  0%   { opacity: 0; transform: scale(0.92); }
-  20%  { opacity: 1; transform: scale(1.01); }
-  80%  { opacity: 0.85; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.02); }
-}
-
-@keyframes shieldShatter {
-  0%   { opacity: 1; transform: scale(1); }
-  35%  { opacity: 1; transform: scale(1.08); }
-  100% { opacity: 0; transform: scale(1.22); filter: blur(4px); }
-}
-
-.battle-impact-slash {
+.shield-shard {
   position: absolute;
-  width: 145px;
-  height: 10px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #ffffff, var(--slash-col, #facc15), transparent);
-  box-shadow: 0 0 18px var(--slash-col, #facc15);
+  width: 16px;
+  height: 16px;
   pointer-events: none;
-  animation: impactSlash 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: shardExplode 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.battle-impact-ring {
+@keyframes shardExplode {
+  0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sx, 60px), var(--sy, -40px)) rotate(var(--sr, 180deg)) scale(0.35); }
+}
+
+.element-fx-svg {
   position: absolute;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 3px solid var(--slash-col, #facc15);
+  width: 190px;
+  height: 110px;
   pointer-events: none;
-  animation: impactRing 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px var(--fx-glow, rgba(250, 204, 21, 0.7)));
+  animation: elemSvgStrike 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes impactSlash {
-  0%   { opacity: 0; transform: rotate(-28deg) scaleX(0.15); }
-  30%  { opacity: 1; transform: rotate(-28deg) scaleX(1.15); }
-  100% { opacity: 0; transform: rotate(-28deg) scaleX(1.45); }
+.element-fx-svg.is-heavy {
+  width: 240px;
+  height: 130px;
+  animation: elemSvgHeavy 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes impactRing {
-  0%   { opacity: 0.95; transform: scale(0.4); }
-  100% { opacity: 0; transform: scale(2.8); }
+@keyframes elemSvgStrike {
+  0%   { opacity: 0; transform: scale(0.45) rotate(-8deg); }
+  24%  { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 0; transform: scale(1.32) rotate(5deg); }
+}
+
+@keyframes elemSvgHeavy {
+  0%   { opacity: 0; transform: scale(0.35) rotate(-14deg); }
+  20%  { opacity: 1; transform: scale(1.22) rotate(3deg); }
+  55%  { opacity: 0.95; transform: scale(1.16) rotate(-1deg); }
+  100% { opacity: 0; transform: scale(1.48) rotate(6deg); }
+}
+
+/* Exaggerated Dramatic KNOCKOUT (NAKAVT) SVG Burst + Card Crack + Kinetic Stamp */
+
+.ko-burst-svg {
+  position: absolute;
+  width: 280px;
+  height: 180px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 9;
+  animation: koBurstBoom 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes koBurstBoom {
+  0%   { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  18%  { opacity: 1; transform: scale(1.18) rotate(8deg); }
+  55%  { opacity: 0.9; transform: scale(1.32) rotate(14deg); }
+  100% { opacity: 0; transform: scale(1.65) rotate(22deg); }
+}
+
+.ko-crack-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 7;
+  animation: koCrackFlash 0.72s ease forwards;
+}
+
+@keyframes koCrackFlash {
+  0%   { opacity: 0; transform: scale(0.95); }
+  15%  { opacity: 1; transform: scale(1); }
+  70%  { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.ko-debris-poly {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 10;
+  animation: shardExplode 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ko-stamp-banner {
+  position: relative;
+  z-index: 12;
+  padding: 7px 22px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #111827 0%, #450a0a 52%, #111827 100%);
+  border: 2px solid #fde047;
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.72), 0 8px 24px rgba(0, 0, 0, 0.65);
+  color: #fef08a;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+  animation: koStampSlam 1.15s cubic-bezier(0.18, 1.32, 0.32, 1) forwards;
+}
+
+@keyframes koStampSlam {
+  0%   { opacity: 0; transform: skewX(-10deg) scale(2.45) translateY(-14px); filter: brightness(2); }
+  18%  { opacity: 1; transform: skewX(-10deg) scale(0.94) translateY(2px); filter: brightness(1.3); }
+  28%  { opacity: 1; transform: skewX(-10deg) scale(1.04) translateY(0); filter: brightness(1); }
+  78%  { opacity: 1; transform: skewX(-10deg) scale(1) translateY(-2px); }
+  100% { opacity: 0; transform: skewX(-10deg) scale(0.92) translateY(-16px); }
 }
 
 .battle-heal-spark {
   position: absolute;
+  width: 14px;
+  height: 14px;
   color: #4ade80;
-  font-weight: 900;
-  font-size: 16px;
-  text-shadow: 0 0 10px rgba(74, 222, 128, 0.8);
+  filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.85));
   pointer-events: none;
-  animation: healSparkRise 0.85s ease forwards;
+  animation: healSparkRise 0.88s ease forwards;
 }
 
 @keyframes healSparkRise {
@@ -1574,19 +1786,25 @@
   color: var(--text-muted);
 }
 
-/* ==================== 4-Action Command Pad ==================== */
+/* ==================== 5-Action Competitive Command Pad ==================== */
 
 .battle-action-pad {
-  padding: 14px;
+  padding: 13px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
-.battle-actions-grid {
+.battle-attacks-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.battle-utility-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 9px;
 }
 
 .battle-act-btn {
@@ -1594,14 +1812,18 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 6px;
-  padding: 12px 14px;
+  gap: 5px;
+  padding: 11px 12px;
   border-radius: var(--radius-md);
   background: var(--surface-subtle);
   border: 1.5px solid var(--border-strong);
   text-align: left;
-  min-height: 82px;
+  min-height: 76px;
   transition: transform 0.12s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.battle-utility-row .battle-act-btn {
+  min-height: 62px;
 }
 
 .battle-act-btn:hover:not(:disabled) {
@@ -1610,13 +1832,18 @@
   background: var(--surface-hover);
 }
 
+.battle-act-btn.is-tactic:not(:disabled) {
+  border-color: rgba(168, 85, 247, 0.55);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.12), var(--surface-subtle));
+}
+
 .battle-act-btn.is-attack2:not(:disabled) {
   border-color: rgba(234, 179, 8, 0.65);
   background: linear-gradient(135deg, var(--gold-bg), var(--surface-subtle));
 }
 
 .battle-act-btn.is-guard:not(:disabled) {
-  border-color: rgba(56, 189, 248, 0.52);
+  border-color: rgba(56, 189, 248, 0.55);
 }
 
 .battle-act-btn.is-picked-move {
@@ -1633,12 +1860,25 @@
 }
 
 .act-title {
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--text);
+  min-width: 0;
+}
+
+.act-title svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .act-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 2px 7px;
   border-radius: 999px;
   font-size: 11px;
@@ -1649,16 +1889,123 @@
   white-space: nowrap;
 }
 
+.act-cost svg {
+  width: 10px;
+  height: 10px;
+}
+
 .act-cost.is-energy {
   background: var(--gold-bg);
   color: var(--gold-text);
   border-color: rgba(234, 179, 8, 0.45);
 }
 
+.act-cost.is-gain {
+  background: rgba(34, 197, 94, 0.16);
+  color: var(--success);
+  border-color: rgba(34, 197, 94, 0.42);
+}
+
 .act-sub {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-secondary);
-  line-height: 1.35;
+  line-height: 1.32;
+}
+
+/* Free Switch-In Replacement Card (After KO) */
+
+.battle-ko-switch {
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-color: var(--accent);
+  box-shadow: 0 0 24px var(--accent-soft);
+}
+
+.ko-switch-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.ko-switch-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ko-switch-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.ko-switch-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.battle-ko-switch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ko-pick-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1.5px solid var(--border-strong);
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ko-pick-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.ko-pick-btn img {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ko-pick-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ko-pick-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.ko-pick-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
 /* Bench Switch Inline Tray */
@@ -1830,27 +2177,33 @@
   }
 
   .battle-action-pad {
-    padding: 11px;
+    padding: 10px;
   }
 
-  .battle-actions-grid {
-    gap: 8px;
+  .battle-attacks-row {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .battle-utility-row {
+    gap: 7px;
   }
 
   .battle-act-btn {
-    padding: 10px 11px;
-    min-height: 76px;
+    padding: 9px 11px;
+    min-height: 60px;
   }
 
   .act-title {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .act-sub {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 
-  .battle-switch-tray {
+  .battle-switch-tray,
+  .battle-ko-switch-grid {
     grid-template-columns: 1fr;
   }
 }

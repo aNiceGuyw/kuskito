@@ -19,10 +19,10 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=62" />
-  <link rel="stylesheet" href="cards.css?v=62" />
-  <link rel="stylesheet" href="battle.css?v=62" />
-  <link rel="stylesheet" href="profile.css?v=62" />
+  <link rel="stylesheet" href="styles.css?v=63" />
+  <link rel="stylesheet" href="cards.css?v=63" />
+  <link rel="stylesheet" href="battle.css?v=63" />
+  <link rel="stylesheet" href="profile.css?v=63" />
 </head>
 <body>
   <header class="app-header">
@@ -632,12 +632,14 @@
             <span class="battle-turn-badge" id="battle-turn-badge">Tur 1</span>
           </div>
           <div class="battle-arena-controls">
-            <button type="button" class="btn btn-ghost btn-xs" id="btn-battle-sfx" title="Savaş ses efektlerini aç/kapat" aria-pressed="true">🔊 Ses Açık</button>
+            <button type="button" class="btn btn-ghost btn-xs battle-sfx-btn" id="btn-battle-sfx" title="Savaş ses efektlerini aç/kapat" aria-pressed="true"></button>
             <button type="button" class="btn btn-ghost btn-xs" id="btn-battle-forfeit">Maçtan Çık</button>
           </div>
         </div>
 
-        <div class="battle-stage card">
+        <div class="battle-stage card" id="battle-stage-card">
+          <div class="battle-ko-flash" id="battle-ko-flash" aria-hidden="true"></div>
+
           <!-- Opponent Side -->
           <div class="battle-side is-opponent">
             <div class="battle-side-meta">
@@ -647,6 +649,7 @@
               </div>
               <div class="battle-side-status">
                 <div class="battle-roster-dots" id="battle-opp-roster" aria-label="Rakip takımı"></div>
+                <div class="battle-shields-bar" id="battle-opp-shields" aria-label="Rakip kalkan hakları"></div>
                 <div class="battle-energy-bar" id="battle-opp-energy" aria-label="Rakip enerjisi"></div>
               </div>
             </div>
@@ -660,7 +663,7 @@
           <!-- Center Clash Banner & Log -->
           <div class="battle-clash-strip" id="battle-clash-banner">
             <div class="battle-clash-reveal hidden" id="battle-clash-reveal"></div>
-            <div class="battle-clash-status" id="battle-clash-status">Hamleni gizli seç — iki taraf aynı anda açılır!</div>
+            <div class="battle-clash-status" id="battle-clash-status">Hamleni gizli seç — Hızı yüksek olan önce vurur!</div>
             <div class="battle-log-row">
               <div class="battle-log-latest" id="battle-log-latest"></div>
               <button type="button" class="btn btn-ghost btn-xs" id="btn-battle-log-toggle">Geçmiş</button>
@@ -682,26 +685,40 @@
               </div>
               <div class="battle-side-status">
                 <div class="battle-roster-dots" id="battle-me-roster" aria-label="Takımın"></div>
+                <div class="battle-shields-bar" id="battle-me-shields" aria-label="Kalkan hakların"></div>
                 <div class="battle-energy-bar" id="battle-me-energy" aria-label="Enerjin"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 4-Action Tactical Command Pad -->
+        <!-- 5-Action Competitive Command Pad -->
         <div class="battle-action-pad card" id="battle-action-pad">
-          <div class="battle-actions-grid">
+          <div class="battle-attacks-row">
             <button type="button" class="battle-act-btn is-attack1" id="btn-act-attack1"></button>
+            <button type="button" class="battle-act-btn is-tactic" id="btn-act-tactic"></button>
             <button type="button" class="battle-act-btn is-attack2" id="btn-act-attack2"></button>
+          </div>
+          <div class="battle-utility-row">
             <button type="button" class="battle-act-btn is-guard" id="btn-act-guard"></button>
             <button type="button" class="battle-act-btn is-switch" id="btn-act-switch"></button>
           </div>
           <div class="battle-switch-tray hidden" id="battle-switch-tray"></div>
         </div>
 
+        <!-- Free Switch-In Replacement Picker (After KO) -->
+        <div class="battle-ko-switch card hidden" id="battle-ko-switch-card">
+          <div class="ko-switch-head">
+            <span class="ko-switch-pill" id="battle-ko-switch-pill">ÜCRETSİZ GEÇİŞ</span>
+            <h3 class="ko-switch-title" id="battle-ko-switch-title">Sahaya Çıkacak Kuşunu Seç</h3>
+            <p class="ko-switch-sub" id="battle-ko-switch-sub">Nakavt sonrası +1 enerji kıvılcımı kazandın — avantajlı kuşu sahaya sür!</p>
+          </div>
+          <div class="battle-ko-switch-grid" id="battle-ko-switch-grid"></div>
+        </div>
+
         <!-- Finished Match Result Panel -->
         <div class="battle-result-card card hidden" id="battle-result-card">
-          <span class="battle-result-badge" id="battle-result-badge">ZAFER!</span>
+          <span class="battle-result-badge" id="battle-result-badge">ZAFER</span>
           <h2 class="battle-result-title" id="battle-result-title">Ömerkuş Kazandı!</h2>
           <p class="battle-result-desc" id="battle-result-desc"></p>
           <div class="battle-result-actions">
@@ -1232,37 +1249,39 @@
       </div>
       <div class="modal-body odds-body">
         <div class="odds-block">
-          <h4>7★ Deste Bütçesi (3 Kuş)</h4>
+          <h4>7★ Deste Bütçesi &amp; Roller (3 Kuş)</h4>
           <ul class="odds-list">
-            <li><span>Sıradan:</span> <strong>1★ · 140 HP</strong></li>
-            <li><span>Nadir:</span> <strong>2★ · 170 HP</strong></li>
-            <li><span>Epik:</span> <strong>3★ · 205 HP</strong></li>
-            <li><span>Efsanevi:</span> <strong>4★ · 245 HP</strong></li>
+            <li><span>Sıradan (1★):</span> <strong>~145 HP · En Yüksek Hız (SPD)</strong></li>
+            <li><span>Nadir (2★):</span> <strong>~165 HP · Dengeli Tempo</strong></li>
+            <li><span>Epik (3★):</span> <strong>~185 HP · Güçlü Taktik</strong></li>
+            <li><span>Efsanevi (4★):</span> <strong>~205 HP · 4 Enerjili Özel Ulti</strong></li>
           </ul>
-          <p>En fazla <strong>7★</strong> olacak şekilde kendi koleksiyonundan 3 kuş seçersin (ör. 1 Efsanevi + 1 Nadir + 1 Sıradan).</p>
+          <p>Her kuş <strong>Saldırgan, Tank, Pivot veya Bitirici</strong> rolündedir. En fazla <strong>7★</strong> bütçeyle 3 açık kuş seç; rakibin 3 kuşunu nakavt eden kazanır.</p>
         </div>
 
         <div class="odds-block">
-          <h4>Eşzamanlı Gizli Tur &amp; Enerji</h4>
-          <p>İki oyuncu hamlesini gizli kilitler, aynı anda açılır. <strong>1⚡</strong> ile başlanır; her tur <strong>+1⚡</strong> (Tüy Kalkanı ile <strong>+2⚡</strong>, maks 4⚡) kazanılır. Özel Yetenek <strong>2⚡</strong> (Efsanevi <strong>3⚡</strong>) harcar. Tüy Kalkanı o tur alınan hasarı yarıya indirir.</p>
+          <h4>5 Enerji, 2 Tüy Kalkanı &amp; Hız Önceliği</h4>
+          <p>Maça <strong>1 Enerji</strong> ve <strong>2 Tüy Kalkanı</strong> ile başlanır (tavan <strong>5 Enerji</strong>). <strong>Hızlı Hamle</strong> (0 harcar, +2 üretir), <strong>Taktik / Bait</strong> (2 harcar, element etkisi) ve <strong>Ulti</strong> (3–4 harcar). Tüy Kalkanı gelen hasarın <strong>%80'ini</strong> engeller; 2 hak bitince Siper Al (-%25) açılır. Hamleler gizli seçilir, <strong>Hızı (SPD) yüksek olan önce vurur</strong> — rakibi önce düşürürsen onun saldırısı iptal olur!</p>
         </div>
 
         <div class="odds-block">
-          <h4>Element Üçgenleri (+%25 Hasar)</h4>
+          <h4>Element Avantajı (+%25) &amp; Direnç (-%20)</h4>
           <ul class="odds-list">
             <li><span>Üçgen 1:</span> <strong>Güneş → Orman → Gök → Güneş</strong></li>
             <li><span>Üçgen 2:</span> <strong>Pofuduk → Kaotik → Gece → Pofuduk</strong></li>
+            <li><span>Taktik İmzaları:</span> <strong>Güneş (+%20 Odak) · Orman (+18 HP) · Gök (+20 Hız) · Pofuduk (-%20 Zırh) · Kaotik (-%20 Zayıflat) · Gece (Kalkan Deler)</strong></li>
           </ul>
         </div>
 
         <div class="odds-block is-golden">
-          <h4>✦ 5 Efsanevi Özel Güç</h4>
+          <h4>Değişim Kilidi, Geri Dönüş &amp; 5 Efsanevi</h4>
+          <p>Manuel değişimde <strong>2 tur kilit</strong> (Pivot için 1 tur) girer. Bir kuşun nakavt olunca <strong>+1 Enerji Kıvılcımı</strong> kazanır ve sahaya çıkacak yedek kuşunu <strong>ücretsiz kendin seçersin</strong>.</p>
           <ul class="odds-list">
-            <li><span>#02 Şpagatçı:</span> <strong>%30 kaçınma · Ulti kalkanı kırar</strong></li>
-            <li><span>#47 Dolap Tepesi:</span> <strong>+%25 odak · Ulti ≤%50 HP'ye +35</strong></li>
-            <li><span>#48 Tüy Tacı:</span> <strong>+25 HP şifa · Ulti yedeklere +25 HP</strong></li>
-            <li><span>#50 Mikro Adım:</span> <strong>%35 kaçınma · Ulti %50 +55 kritik</strong></li>
-            <li><span>#56 Yansıma:</span> <strong>1⚡ çalar · Ulti -%25 zayıflatır</strong></li>
+            <li><span>#02 Şpagatçı:</span> <strong>%25 kaçınma · 4E Ulti kalkanı kırar</strong></li>
+            <li><span>#47 Dolap Tepesi:</span> <strong>+%20 odak · 4E Ulti ≤%50 HP'ye +30</strong></li>
+            <li><span>#48 Tüy Tacı:</span> <strong>+20 HP şifa · 4E Ulti yedeklere +25 HP</strong></li>
+            <li><span>#50 Mikro Adım:</span> <strong>86 Hız · %30 kaçınma · %50 +40 kritik</strong></li>
+            <li><span>#56 Yansıma:</span> <strong>1 enerji çalar · 4E Ulti -%25 zayıflatır</strong></li>
           </ul>
         </div>
       </div>
@@ -1308,10 +1327,10 @@
   <!-- Toast Notification -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script defer src="birds-data.js?v=62"></script>
-  <script defer src="app.js?v=62"></script>
-  <script defer src="cards.js?v=62"></script>
-  <script defer src="battle.js?v=62"></script>
-  <script defer src="profile.js?v=62"></script>
+  <script defer src="birds-data.js?v=63"></script>
+  <script defer src="app.js?v=63"></script>
+  <script defer src="cards.js?v=63"></script>
+  <script defer src="battle.js?v=63"></script>
+  <script defer src="profile.js?v=63"></script>
 </body>
 </html>
