@@ -1708,3 +1708,302 @@
     order: -1;
   }
 }
+
+
+/* ==================== Cinematic Legendary Card Reveal Overlay ==================== */
+
+.legendary-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(250, 204, 21, 0.24) 0%, rgba(20, 14, 4, 0.94) 55%, rgba(5, 4, 8, 0.98) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  animation: legendaryBgIn 0.35s ease-out forwards;
+}
+
+@keyframes legendaryBgIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.legendary-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(253, 224, 71, 0.16) 0deg 8deg,
+    transparent 8deg 24deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 8%, transparent 56%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 8%, transparent 56%);
+  pointer-events: none;
+  animation: legendaryRaysSpin 18s linear infinite;
+}
+
+@keyframes legendaryRaysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.legendary-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 251, 214, 0.92) 0%, rgba(250, 204, 21, 0.35) 38%, transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.legendary-overlay.is-animating .legendary-flash {
+  animation: legendaryFlashBurst 1.65s ease-out forwards;
+}
+
+@keyframes legendaryFlashBurst {
+  0%   { opacity: 0.75; }
+  18%  { opacity: 0.12; }
+  72%  { opacity: 0.08; }
+  84%  { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+
+.legendary-shockwave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  border-radius: 999px;
+  border: 3px solid rgba(254, 240, 138, 0.85);
+  box-shadow: 0 0 36px rgba(250, 204, 21, 0.75), inset 0 0 26px rgba(254, 240, 138, 0.4);
+  transform: translate(-50%, -50%) scale(0.15);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.legendary-overlay.is-animating .legendary-shockwave {
+  animation: legendaryShockwave 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.legendary-overlay.is-animating .legendary-shockwave.is-delayed {
+  animation-delay: 1.12s;
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+@keyframes legendaryShockwave {
+  0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+
+.legendary-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.legendary-spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sz, 9px);
+  height: var(--sz, 9px);
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffffff 0%, #fde047 52%, rgba(245, 158, 11, 0) 100%);
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.9);
+  opacity: 0;
+  animation: legendarySparkFly var(--dur, 1.4s) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) forwards;
+}
+
+.legendary-spark.is-star {
+  border-radius: 0;
+  background: #fef08a;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+}
+
+@keyframes legendarySparkFly {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate3d(var(--dx, 140px), var(--dy, -140px), 0) scale(1.15) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.legendary-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.legendary-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(-16px) scale(0.9);
+}
+
+.legendary-overlay.is-animating .legendary-banner {
+  animation: legendaryFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+}
+
+.legendary-banner-tag {
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fef08a 0%, #facc15 48%, #f59e0b 100%);
+  color: #1c1303;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.65);
+}
+
+.legendary-banner-badge {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #22c55e;
+  color: #052e16;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+}
+
+.legendary-spin-stage {
+  perspective: 1300px;
+  width: clamp(235px, 66vw, 315px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.legendary-spin-actor {
+  width: 100%;
+  transform-style: preserve-3d;
+  will-change: transform, filter, opacity;
+}
+
+.legendary-overlay.is-animating .legendary-spin-actor {
+  animation: legendarySpinArrive 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes legendarySpinArrive {
+  0% {
+    transform: translateY(90px) scale(0.18) rotateY(0deg) rotateX(22deg) rotateZ(-8deg);
+    opacity: 0;
+    filter: brightness(2.3) drop-shadow(0 0 50px rgba(254, 240, 138, 0.95));
+  }
+  16% {
+    opacity: 1;
+    filter: brightness(1.85) drop-shadow(0 0 55px rgba(250, 204, 21, 0.9));
+  }
+  54% {
+    transform: translateY(-14px) scale(1.09) rotateY(720deg) rotateX(-8deg) rotateZ(2deg);
+    filter: brightness(1.35) drop-shadow(0 0 42px rgba(250, 204, 21, 0.78));
+  }
+  82% {
+    transform: translateY(4px) scale(1.03) rotateY(1055deg) rotateX(3deg) rotateZ(-0.6deg);
+    filter: brightness(1.12) drop-shadow(0 0 36px rgba(250, 204, 21, 0.65));
+  }
+  100% {
+    transform: translateY(0) scale(1) rotateY(1080deg) rotateX(0deg) rotateZ(0deg);
+    opacity: 1;
+    filter: brightness(1) drop-shadow(0 0 30px rgba(250, 204, 21, 0.52));
+  }
+}
+
+.legendary-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.legendary-overlay.is-animating .legendary-footer {
+  animation: legendaryFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards;
+}
+
+@keyframes legendaryFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.legendary-bird-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fef9c3;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 14px rgba(250, 204, 21, 0.45);
+}
+
+.legendary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legendary-actions .btn-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(254, 240, 138, 0.35);
+  color: #fef9c3;
+}
+
+.legendary-actions .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.legendary-actions .tcg-open-pack-btn {
+  width: auto;
+  padding: 10px 18px;
+}
+
+/* Shimmer pulse on lucky golden pack pip */
+.tcg-pack-pip.is-full.is-golden {
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legendary-rays,
+  .legendary-shockwave,
+  .legendary-spark,
+  .legendary-flash {
+    animation: none !important;
+  }
+  .legendary-overlay.is-animating .legendary-spin-actor {
+    animation: legendaryFadeUp 0.3s ease forwards !important;
+  }
+}

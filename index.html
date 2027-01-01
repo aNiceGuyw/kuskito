@@ -791,28 +791,56 @@
       </div>
       <div class="modal-body odds-body">
         <div class="odds-block">
-          <h4>Paket Yenilenme</h4>
-          <p>Her hesap <strong>3 Hoş Geldin Paketi</strong> ile başlar. Ardından <strong>her 4 saatte 1</strong> yeni paket dolar (en fazla <strong>5 paket</strong> birikir). Her <strong>5. paket</strong> otomatik <strong>Altın Paket</strong> olur.</p>
+          <h4>Paket Yenilenme &amp; %5 Altın Şansı</h4>
+          <p>Her hesap <strong>3 Hoş Geldin Paketi</strong> ile başlar. Ardından <strong>her 4 saatte 1</strong> yeni paket dolar (en fazla <strong>5 paket</strong> birikir). 4 saatte bir düşen her paketin <strong>%5 şansla Altın Paket</strong> gelme ihtimali vardır <em>(Ömerkuş ve Cansukuş için ayrı ayrı çekilir)</em>. Ayrıca her <strong>5. paket</strong> kesin <strong>Altın Paket</strong> olur.</p>
         </div>
 
         <div class="odds-block">
           <h4>Standart Paket (5 Kart)</h4>
           <ul class="odds-list">
-            <li><span>1–4. Kartlar:</span> <strong>%68 Sıradan · %24 Nadir · %6.5 Epik · %1.5 Efsanevi</strong></li>
-            <li><span>5. Kart (Sürpriz):</span> <strong>%55 Nadir · %35 Epik · %10 Efsanevi</strong></li>
+            <li><span>1–4. Kartlar:</span> <strong>%82 Sıradan · %15 Nadir · %2.5 Epik · %0.5 Efsanevi</strong></li>
+            <li><span>5. Kart (Sürpriz):</span> <strong>%35 Sıradan · %45 Nadir · %16 Epik · %4 Efsanevi</strong></li>
           </ul>
         </div>
 
         <div class="odds-block is-golden">
-          <h4>✦ Altın Paket (Her 5. Paket)</h4>
+          <h4>✦ Altın Paket (%5 Şans veya Her 5. Paket)</h4>
           <ul class="odds-list">
-            <li><span>1–4. Kartlar:</span> <strong>%30 Sıradan · %40 Nadir · %22 Epik · %8 Efsanevi</strong></li>
-            <li><span>5. Kart (Garanti):</span> <strong>%65 Epik · %35 Efsanevi</strong></li>
+            <li><span>1–4. Kartlar:</span> <strong>%55 Sıradan · %32 Nadir · %10 Epik · %3 Efsanevi</strong></li>
+            <li><span>5. Kart (Garanti):</span> <strong>%85 Epik · %15 Efsanevi</strong></li>
           </ul>
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary" data-close-modal="modal-tcg-odds">Anladım</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cinematic Legendary Reveal Overlay -->
+  <div class="legendary-overlay hidden" id="legendary-reveal-overlay" role="dialog" aria-modal="true" aria-labelledby="legendary-reveal-title">
+    <div class="legendary-rays" aria-hidden="true"></div>
+    <div class="legendary-flash" id="legendary-flash" aria-hidden="true"></div>
+    <div class="legendary-shockwave" aria-hidden="true"></div>
+    <div class="legendary-shockwave is-delayed" aria-hidden="true"></div>
+    <div class="legendary-particles" id="legendary-particles" aria-hidden="true"></div>
+
+    <div class="legendary-content">
+      <div class="legendary-banner">
+        <span class="legendary-banner-tag" id="legendary-reveal-title">✦ EFSANEVİ KUŞKİTO! ✦</span>
+        <span class="legendary-banner-badge hidden" id="legendary-reveal-badge">YENİ!</span>
+      </div>
+
+      <div class="legendary-spin-stage" id="legendary-spin-stage">
+        <div class="legendary-spin-actor" id="legendary-spin-actor"></div>
+      </div>
+
+      <div class="legendary-footer">
+        <h3 class="legendary-bird-name" id="legendary-bird-name">Kuş #09</h3>
+        <div class="legendary-actions">
+          <button type="button" class="btn btn-secondary" id="btn-legendary-back">Pakete Dön</button>
+          <button type="button" class="btn tcg-open-pack-btn is-golden-btn btn-sm" id="btn-legendary-inspect">3D İncele</button>
+        </div>
       </div>
     </div>
   </div>

@@ -101,8 +101,8 @@
     sessionToken: null,
     activeProfileId: null,
     profilesById: {
-      omerkus: { id: 'omerkus', display_name: 'Ömerkuş', has_pin: false, packs_available: 3, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, packs_until_golden: 4, unique_cards: 0, total_cards: 0 },
-      cansukus: { id: 'cansukus', display_name: 'Cansukuş', has_pin: false, packs_available: 3, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, packs_until_golden: 4, unique_cards: 0, total_cards: 0 }
+      omerkus: { id: 'omerkus', display_name: 'Ömerkuş', has_pin: false, packs_available: 3, pack_queue: ['standard', 'standard', 'standard'], lucky_golden_count: 0, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, next_golden_reason: null, packs_until_golden: 4, unique_cards: 0, total_cards: 0 },
+      cansukus: { id: 'cansukus', display_name: 'Cansukuş', has_pin: false, packs_available: 3, pack_queue: ['standard', 'standard', 'standard'], lucky_golden_count: 0, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, next_golden_reason: null, packs_until_golden: 4, unique_cards: 0, total_cards: 0 }
     },
     catalogMap: new Map(), // bird_id -> { bird_id, bird_number, display_name, rarity }
     collections: {
@@ -133,7 +133,13 @@
 
     // Pack modal
     packType: 'standard',
-    packCards: [] // { meta, isNew, quantity, revealed }
+    packGoldenReason: null,
+    packCards: [], // { meta, isNew, quantity, revealed }
+
+    // Legendary cinematic reveal state
+    legendaryBirdId: null,
+    legendaryRaf: null,
+    legendaryTilt: { tx: 0, ty: 0, cx: 0, cy: 0, mx: 50, my: 50, o: 0.75, dragging: false }
   };
 
   // ==================== Supabase REST RPC Client ====================
@@ -300,12 +306,24 @@
 
   function getLiveProfilePackStatus(profile) {
     if (!profile) {
-      return { available: 0, maxPacks: 5, secondsLeft: 0, nextIsGolden: false, packsUntilGolden: 4 };
+      return {
+        available: 0,
+        maxPacks: 5,
+        secondsLeft: 0,
+        nextIsGolden: false,
+        nextGoldenReason: null,
+        packsUntilGolden: 4,
+        packQueue: [],
+        luckyGoldenCount: 0
+      };
     }
     const maxPacks = profile.max_packs || 5;
     const interval = profile.refill_interval_seconds || 14400;
     let available = profile.packs_available || 0;
     let secondsLeft = profile.seconds_until_next_pack || 0;
+    const baseQueue = Array.isArray(profile.pack_queue)
+      ? profile.pack_queue.slice()
+      : Array.from({ length: available }, () => 'standard');
 
     if (available < maxPacks && secondsLeft > 0) {
       const elapsedSinceSync = Math.max(0, Math.floor((Date.now() - cardState.syncedAtMs) / 1000));
@@ -322,12 +340,21 @@
       }
     }
 
+    const luckyGoldenCount = baseQueue.filter((t) => t === 'golden').length;
+    const isFifth = ((profile.total_packs_opened || 0) + 1) % 5 === 0;
+    const firstIsGolden = baseQueue[0] === 'golden';
+    const nextIsGolden = isFifth || firstIsGolden || Boolean(profile.next_is_golden);
+    const nextGoldenReason = isFifth ? 'fifth' : (firstIsGolden ? 'lucky' : (profile.next_golden_reason || null));
+
     return {
       available,
       maxPacks,
       secondsLeft,
-      nextIsGolden: Boolean(profile.next_is_golden),
-      packsUntilGolden: typeof profile.packs_until_golden === 'number' ? profile.packs_until_golden : 4
+      nextIsGolden,
+      nextGoldenReason,
+      packsUntilGolden: typeof profile.packs_until_golden === 'number' ? profile.packs_until_golden : 4,
+      packQueue: baseQueue,
+      luckyGoldenCount
     };
   }
 
@@ -558,21 +585,28 @@
       if (youEl) youEl.classList.toggle('hidden', activeId !== pid);
     });
 
-    // Pack pips (5 slots)
+    // Pack pips (5 slots, showing per-profile lucky 5% golden packs individually!)
     pipsWrap.innerHTML = '';
     for (let i = 0; i < packStatus.maxPacks; i++) {
       const pip = document.createElement('span');
       const isFull = i < packStatus.available;
-      const isGoldenPip = isFull && i === 0 && packStatus.nextIsGolden;
+      const slotType = packStatus.packQueue[i];
+      const isGoldenPip = isFull && (
+        slotType === 'golden' ||
+        (i === 0 && packStatus.nextIsGolden)
+      );
       pip.className = 'tcg-pack-pip' + (isFull ? ' is-full' : '') + (isGoldenPip ? ' is-golden' : '');
       pip.textContent = isGoldenPip ? '✦' : isFull ? '★' : '';
+      if (slotType === 'golden') {
+        pip.title = 'Şanslı %5 Altın Paket!';
+      }
       pipsWrap.appendChild(pip);
     }
 
     packSide.classList.toggle('is-golden-next', Boolean(activeProfile && packStatus.nextIsGolden));
 
     if (!activeProfile) {
-      timerText.textContent = 'Her 4 saatte 1 paket dolar (max 5)';
+      timerText.textContent = 'Her 4 saatte 1 paket (%5 Altın şansı)';
       goldenPill.textContent = 'Her 5. paket Altın!';
       goldenPill.classList.remove('is-ready');
       openBtn.disabled = false;
@@ -586,10 +620,15 @@
       }
 
       if (packStatus.nextIsGolden) {
-        goldenPill.textContent = '✦ Sıradaki ALTIN PAKET!';
+        goldenPill.textContent = packStatus.nextGoldenReason === 'lucky'
+          ? '✦ Şanslı %5 Altın Paket!'
+          : '✦ 5. Paket Altın Bonusu!';
+        goldenPill.classList.add('is-ready');
+      } else if (packStatus.luckyGoldenCount > 0) {
+        goldenPill.textContent = `✦ Sırada ${packStatus.luckyGoldenCount} Şanslı Altın!`;
         goldenPill.classList.add('is-ready');
       } else {
-        goldenPill.textContent = `Altın pakete ${packStatus.packsUntilGolden} paket`;
+        goldenPill.textContent = `Altın pakete ${packStatus.packsUntilGolden} paket • %5 şans`;
         goldenPill.classList.remove('is-ready');
       }
 
@@ -905,6 +944,7 @@
       const metaMap = new Map(allMetas.map((m) => [m.bird.id, m]));
 
       cardState.packType = res.pack_type || 'standard';
+      cardState.packGoldenReason = res.golden_reason || null;
       cardState.packCards = (res.cards || [])
         .map((c) => ({
           meta: metaMap.get(c.bird_id),
@@ -918,9 +958,12 @@
       const p = cardState.profilesById[cardState.activeProfileId];
       if (p) {
         p.packs_available = res.packs_available;
+        p.pack_queue = Array.isArray(res.pack_queue) ? res.pack_queue : [];
+        p.lucky_golden_count = p.pack_queue.filter((t) => t === 'golden').length;
         p.seconds_until_next_pack = res.seconds_until_next_pack;
         p.total_packs_opened = res.total_packs_opened;
         p.next_is_golden = res.next_is_golden;
+        p.next_golden_reason = res.next_golden_reason || null;
         p.packs_until_golden = res.packs_until_golden;
       }
       cardState.syncedAtMs = Date.now();
@@ -959,7 +1002,11 @@
     const isGolden = cardState.packType === 'golden';
     if (modalCard) modalCard.classList.toggle('is-golden-pack', isGolden);
     if (titleEl) {
-      titleEl.textContent = isGolden ? '✦ Altın Kuşkito Paketi (5 Kart)' : 'Kuşkito Paketi (5 Kart)';
+      titleEl.textContent = isGolden
+        ? (cardState.packGoldenReason === 'lucky'
+          ? '✦ Şanslı %5 Altın Kuşkito Paketi!'
+          : '✦ Altın Kuşkito Paketi (5 Kart)')
+        : 'Kuşkito Paketi (5 Kart)';
     }
 
     const activeProfile = cardState.activeProfileId ? cardState.profilesById[cardState.activeProfileId] : null;
@@ -1004,8 +1051,9 @@
           tag.classList.add('is-shown');
           attachGridTilt(slot);
           updateSubtitle();
-          if (entry.meta.rarityKey === 'legendary' && window.KuskitoApp) {
-            window.KuskitoApp.showToast(`✦ EFSANEVİ ÇIKTI: ${entry.meta.bird.name}!`);
+          if (entry.meta.rarityKey === 'legendary') {
+            // Trigger full cinematic spin-in reveal the exact moment user clicks a Legendary card!
+            triggerLegendaryReveal(entry);
           }
         } else {
           if (window.KuskitoApp) window.KuskitoApp.closeModal('modal-pack-open');
@@ -1024,12 +1072,14 @@
     const sub = document.getElementById('pack-subtitle');
     const wraps = row ? Array.from(row.querySelectorAll('.pack-card-wrap')) : [];
     let delay = 0;
-    let legendaryName = null;
+    let firstUnrevealedLegendary = null;
 
     cardState.packCards.forEach((entry, idx) => {
       if (entry.revealed) return;
       entry.revealed = true;
-      if (entry.meta.rarityKey === 'legendary') legendaryName = entry.meta.bird.name;
+      if (entry.meta.rarityKey === 'legendary' && !firstUnrevealedLegendary) {
+        firstUnrevealedLegendary = entry;
+      }
       const wrap = wraps[idx];
       if (wrap) {
         const slot = wrap.querySelector('.poke-card-slot');
@@ -1047,11 +1097,162 @@
     });
 
     if (sub) sub.textContent = 'Tüm kartlar albümüne eklendi! 3D incelemek için istediğin karta dokun.';
-    if (legendaryName && window.KuskitoApp) {
+    if (firstUnrevealedLegendary) {
       setTimeout(() => {
-        window.KuskitoApp.showToast(`✦ EFSANEVİ ÇIKTI: ${legendaryName}!`);
-      }, Math.max(150, delay));
+        triggerLegendaryReveal(firstUnrevealedLegendary);
+      }, Math.max(260, delay + 140));
     }
+  }
+
+  // ==================== Cinematic Legendary Spin-In Reveal ====================
+
+  function spawnLegendaryParticles() {
+    const container = document.getElementById('legendary-particles');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const count = 34;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const spark = document.createElement('span');
+      const isStar = i % 3 === 0;
+      spark.className = 'legendary-spark' + (isStar ? ' is-star' : '');
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const dist = 115 + Math.random() * 225;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      const size = isStar ? (10 + Math.random() * 10) : (5 + Math.random() * 7);
+      const dur = 1.05 + Math.random() * 0.85;
+      const delay = (i % 2 === 0 ? 0.05 : 0.95) + Math.random() * 0.25;
+
+      spark.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+      spark.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+      spark.style.setProperty('--sz', `${size.toFixed(1)}px`);
+      spark.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+      spark.style.setProperty('--delay', `${delay.toFixed(2)}s`);
+      frag.appendChild(spark);
+    }
+    container.appendChild(frag);
+  }
+
+  function triggerLegendaryReveal(entry) {
+    const overlay = document.getElementById('legendary-reveal-overlay');
+    const actor = document.getElementById('legendary-spin-actor');
+    const nameEl = document.getElementById('legendary-bird-name');
+    const badgeEl = document.getElementById('legendary-reveal-badge');
+    if (!overlay || !actor || !entry || !entry.meta) return;
+
+    cardState.legendaryBirdId = entry.meta.bird.id;
+    cardState.legendaryTilt = { tx: 0, ty: 0, cx: 0, cy: 0, mx: 50, my: 50, o: 0.85, dragging: false };
+
+    if (nameEl) nameEl.textContent = entry.meta.bird.name;
+    if (badgeEl) {
+      if (entry.isNew) {
+        badgeEl.textContent = 'YENİ!';
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.textContent = `×${entry.quantity || 1}`;
+        badgeEl.classList.remove('hidden');
+      }
+    }
+
+    actor.innerHTML = '';
+    const cardSlot = buildCardElement(entry.meta, { flipped: false, eager: true });
+    actor.appendChild(cardSlot);
+
+    spawnLegendaryParticles();
+
+    // Restart CSS keyframe choreography cleanly
+    overlay.classList.remove('hidden', 'is-animating');
+    void overlay.offsetWidth;
+    overlay.classList.add('is-animating');
+    document.body.classList.add('modal-open');
+
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
+      try { navigator.vibrate([24, 40, 60]); } catch {}
+    }
+
+    startLegendaryTiltLoop();
+  }
+
+  function closeLegendaryReveal() {
+    const overlay = document.getElementById('legendary-reveal-overlay');
+    if (overlay) {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('is-animating');
+    }
+    if (cardState.legendaryRaf) {
+      cancelAnimationFrame(cardState.legendaryRaf);
+      cardState.legendaryRaf = null;
+    }
+    const anyModalOpen = document.querySelector('.modal-backdrop:not(.hidden)');
+    if (!anyModalOpen) document.body.classList.remove('modal-open');
+  }
+
+  function startLegendaryTiltLoop() {
+    if (cardState.legendaryRaf) cancelAnimationFrame(cardState.legendaryRaf);
+
+    const tick = (now) => {
+      const overlay = document.getElementById('legendary-reveal-overlay');
+      if (!overlay || overlay.classList.contains('hidden')) {
+        cardState.legendaryRaf = null;
+        return;
+      }
+
+      const slot = document.querySelector('#legendary-spin-actor .poke-card-slot');
+      if (slot) {
+        const t = cardState.legendaryTilt;
+        // Subtle living holo shimmer when idle after landing
+        if (!t.dragging && t.tx === 0 && t.ty === 0) {
+          const wave = now * 0.0022;
+          t.mx = 50 + Math.sin(wave) * 28;
+          t.my = 50 + Math.cos(wave * 0.8) * 22;
+          t.o = 0.85;
+        }
+        const ease = 0.14;
+        t.cx += (t.tx - t.cx) * ease;
+        t.cy += (t.ty - t.cy) * ease;
+        setTiltVars(slot, t.cx, t.cy, t.mx, t.my, t.o, 1);
+      }
+
+      cardState.legendaryRaf = requestAnimationFrame(tick);
+    };
+
+    cardState.legendaryRaf = requestAnimationFrame(tick);
+  }
+
+  function setupLegendaryRevealPointer() {
+    const stage = document.getElementById('legendary-spin-stage');
+    if (!stage) return;
+
+    const applyPointer = (clientX, clientY) => {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-1, Math.min(1, (clientX - (rect.left + rect.width / 2)) / (rect.width * 0.6)));
+      const ny = Math.max(-1, Math.min(1, (clientY - (rect.top + rect.height / 2)) / (rect.height * 0.6)));
+      cardState.legendaryTilt.ty = nx * 22;
+      cardState.legendaryTilt.tx = -ny * 18;
+      cardState.legendaryTilt.mx = 50 + nx * 42;
+      cardState.legendaryTilt.my = 50 + ny * 42;
+      cardState.legendaryTilt.o = 1;
+    };
+
+    stage.addEventListener('pointerdown', (e) => {
+      cardState.legendaryTilt.dragging = true;
+      applyPointer(e.clientX, e.clientY);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && !cardState.legendaryTilt.dragging) return;
+      applyPointer(e.clientX, e.clientY);
+    });
+    const reset = () => {
+      cardState.legendaryTilt.dragging = false;
+      cardState.legendaryTilt.tx = 0;
+      cardState.legendaryTilt.ty = 0;
+    };
+    stage.addEventListener('pointerup', reset);
+    stage.addEventListener('pointerleave', reset);
+    stage.addEventListener('pointercancel', reset);
   }
 
   // ==================== 3D Card Inspector (Read-Only Fixed Rarity) ====================
@@ -1314,10 +1515,32 @@
     document.getElementById('btn-pack-reveal-all').addEventListener('click', revealAllPackCards);
     document.getElementById('btn-pack-new').addEventListener('click', triggerOpenPack);
 
-    setupInspectorStagePointer();
+    // Legendary Reveal overlay buttons
+    document.getElementById('btn-legendary-back').addEventListener('click', closeLegendaryReveal);
+    document.getElementById('btn-legendary-inspect').addEventListener('click', () => {
+      const birdId = cardState.legendaryBirdId;
+      closeLegendaryReveal();
+      if (window.KuskitoApp) window.KuskitoApp.closeModal('modal-pack-open');
+      if (birdId) openInspector(birdId);
+    });
+    document.getElementById('legendary-reveal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'legendary-reveal-overlay') closeLegendaryReveal();
+    });
 
-    // Keyboard support while 3D Inspector is open
+    setupInspectorStagePointer();
+    setupLegendaryRevealPointer();
+
+    // Keyboard support while Legendary overlay or 3D Inspector is open
     document.addEventListener('keydown', (e) => {
+      const legOverlay = document.getElementById('legendary-reveal-overlay');
+      if (legOverlay && !legOverlay.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeLegendaryReveal();
+        }
+        return;
+      }
+
       const modal = document.getElementById('modal-card-inspect');
       if (!modal || modal.classList.contains('hidden')) return;
       const tag = document.activeElement && document.activeElement.tagName;
@@ -1343,7 +1566,14 @@
     wireCardEvents();
     renderAllTcgUI();
     startPackCountdownTimer();
-    syncCloudState(true);
+    syncCloudState(true).then(() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('demo') === 'legendary') {
+          window.KuskitoCards.previewLegendaryReveal();
+        }
+      } catch {}
+    });
   }
 
   window.KuskitoCards = {
@@ -1351,6 +1581,15 @@
       renderAllTcgUI();
       if (window.KuskitoApp && window.KuskitoApp.getView() === 'cards') {
         syncCloudState(true);
+      }
+    },
+    previewLegendaryReveal(birdId) {
+      const allMetas = getAllCardMetas();
+      const meta = (birdId && allMetas.find((m) => m.bird.id === birdId))
+        || allMetas.find((m) => m.rarityKey === 'legendary')
+        || allMetas[0];
+      if (meta) {
+        triggerLegendaryReveal({ meta, isNew: true, quantity: 1, revealed: true });
       }
     }
   };
