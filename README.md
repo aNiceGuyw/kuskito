@@ -1,6 +1,6 @@
-# Kuşkito — Tier List & Turnuva
+# Kuşkito — Tier List, Turnuva & TCG Kart Koleksiyonu
 
-59 kuş fotoğrafı ile sürükle-bırak Tier List (PNG çıktı destekli) ve rastgele eleme Turnuvası.
+Kuş fotoğraflarıyla sürükle-bırak Tier List (PNG çıktı destekli), rastgele eleme Turnuvası ve Supabase bulut senkronizasyonlu 3D holografik Pokémon tarzı Kuşkito TCG kart koleksiyonu.
 
 - **Canlı Site:** https://aniceguyw.github.io/kuskito/
-- **Özellikler:** Sürükle-bırak & mobil dokunmatik Tier List, yüksek çözünürlüklü PNG çıktı alma, 59 → 1 rastgele eleme turnuvası, Açık / Karanlık / Gece (OLED) temaları.
+- **Yeni Kuş Ekleme:** `node scripts/add-bird.mjs <foto-yolu> <legendary|epic|rare|common> [isim]` (veya `birds-catalog.json` güncelleyip `node scripts/sync-photos.mjs --sql`)

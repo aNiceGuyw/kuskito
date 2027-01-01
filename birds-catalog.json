@@ -1,0 +1,422 @@
+[
+  {
+    "id": "bird-01",
+    "number": 1,
+    "name": "Kuş #01",
+    "file": "kus-01.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-02",
+    "number": 2,
+    "name": "Kuş #02",
+    "file": "kus-02.webp",
+    "rarity": "legendary"
+  },
+  {
+    "id": "bird-03",
+    "number": 3,
+    "name": "Kuş #03",
+    "file": "kus-03.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-04",
+    "number": 4,
+    "name": "Kuş #04",
+    "file": "kus-04.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-05",
+    "number": 5,
+    "name": "Kuş #05",
+    "file": "kus-05.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-06",
+    "number": 6,
+    "name": "Kuş #06",
+    "file": "kus-06.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-07",
+    "number": 7,
+    "name": "Kuş #07",
+    "file": "kus-07.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-08",
+    "number": 8,
+    "name": "Kuş #08",
+    "file": "kus-08.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-09",
+    "number": 9,
+    "name": "Kuş #09",
+    "file": "kus-09.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-10",
+    "number": 10,
+    "name": "Kuş #10",
+    "file": "kus-10.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-11",
+    "number": 11,
+    "name": "Kuş #11",
+    "file": "kus-11.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-12",
+    "number": 12,
+    "name": "Kuş #12",
+    "file": "kus-12.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-13",
+    "number": 13,
+    "name": "Kuş #13",
+    "file": "kus-13.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-14",
+    "number": 14,
+    "name": "Kuş #14",
+    "file": "kus-14.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-15",
+    "number": 15,
+    "name": "Kuş #15",
+    "file": "kus-15.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-16",
+    "number": 16,
+    "name": "Kuş #16",
+    "file": "kus-16.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-17",
+    "number": 17,
+    "name": "Kuş #17",
+    "file": "kus-17.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-18",
+    "number": 18,
+    "name": "Kuş #18",
+    "file": "kus-18.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-19",
+    "number": 19,
+    "name": "Kuş #19",
+    "file": "kus-19.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-20",
+    "number": 20,
+    "name": "Kuş #20",
+    "file": "kus-20.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-21",
+    "number": 21,
+    "name": "Kuş #21",
+    "file": "kus-21.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-22",
+    "number": 22,
+    "name": "Kuş #22",
+    "file": "kus-22.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-23",
+    "number": 23,
+    "name": "Kuş #23",
+    "file": "kus-23.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-24",
+    "number": 24,
+    "name": "Kuş #24",
+    "file": "kus-24.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-25",
+    "number": 25,
+    "name": "Kuş #25",
+    "file": "kus-25.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-26",
+    "number": 26,
+    "name": "Kuş #26",
+    "file": "kus-26.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-27",
+    "number": 27,
+    "name": "Kuş #27",
+    "file": "kus-27.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-28",
+    "number": 28,
+    "name": "Kuş #28",
+    "file": "kus-28.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-29",
+    "number": 29,
+    "name": "Kuş #29",
+    "file": "kus-29.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-30",
+    "number": 30,
+    "name": "Kuş #30",
+    "file": "kus-30.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-31",
+    "number": 31,
+    "name": "Kuş #31",
+    "file": "kus-31.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-32",
+    "number": 32,
+    "name": "Kuş #32",
+    "file": "kus-32.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-33",
+    "number": 33,
+    "name": "Kuş #33",
+    "file": "kus-33.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-34",
+    "number": 34,
+    "name": "Kuş #34",
+    "file": "kus-34.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-35",
+    "number": 35,
+    "name": "Kuş #35",
+    "file": "kus-35.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-36",
+    "number": 36,
+    "name": "Kuş #36",
+    "file": "kus-36.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-37",
+    "number": 37,
+    "name": "Kuş #37",
+    "file": "kus-37.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-38",
+    "number": 38,
+    "name": "Kuş #38",
+    "file": "kus-38.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-39",
+    "number": 39,
+    "name": "Kuş #39",
+    "file": "kus-39.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-40",
+    "number": 40,
+    "name": "Kuş #40",
+    "file": "kus-40.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-41",
+    "number": 41,
+    "name": "Kuş #41",
+    "file": "kus-41.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-42",
+    "number": 42,
+    "name": "Kuş #42",
+    "file": "kus-42.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-43",
+    "number": 43,
+    "name": "Kuş #43",
+    "file": "kus-43.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-44",
+    "number": 44,
+    "name": "Kuş #44",
+    "file": "kus-44.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-45",
+    "number": 45,
+    "name": "Kuş #45",
+    "file": "kus-45.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-46",
+    "number": 46,
+    "name": "Kuş #46",
+    "file": "kus-46.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-47",
+    "number": 47,
+    "name": "Kuş #47",
+    "file": "kus-47.webp",
+    "rarity": "legendary"
+  },
+  {
+    "id": "bird-48",
+    "number": 48,
+    "name": "Kuş #48",
+    "file": "kus-48.webp",
+    "rarity": "legendary"
+  },
+  {
+    "id": "bird-49",
+    "number": 49,
+    "name": "Kuş #49",
+    "file": "kus-49.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-50",
+    "number": 50,
+    "name": "Kuş #50",
+    "file": "kus-50.webp",
+    "rarity": "legendary"
+  },
+  {
+    "id": "bird-51",
+    "number": 51,
+    "name": "Kuş #51",
+    "file": "kus-51.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-52",
+    "number": 52,
+    "name": "Kuş #52",
+    "file": "kus-52.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-53",
+    "number": 53,
+    "name": "Kuş #53",
+    "file": "kus-53.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-54",
+    "number": 54,
+    "name": "Kuş #54",
+    "file": "kus-54.webp",
+    "rarity": "epic"
+  },
+  {
+    "id": "bird-55",
+    "number": 55,
+    "name": "Kuş #55",
+    "file": "kus-55.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-56",
+    "number": 56,
+    "name": "Kuş #56",
+    "file": "kus-56.webp",
+    "rarity": "legendary"
+  },
+  {
+    "id": "bird-57",
+    "number": 57,
+    "name": "Kuş #57",
+    "file": "kus-57.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-58",
+    "number": 58,
+    "name": "Kuş #58",
+    "file": "kus-58.webp",
+    "rarity": "rare"
+  },
+  {
+    "id": "bird-59",
+    "number": 59,
+    "name": "Kuş #59",
+    "file": "kus-59.webp",
+    "rarity": "common"
+  },
+  {
+    "id": "bird-60",
+    "number": 60,
+    "name": "Kuş #60",
+    "file": "kus-60.webp",
+    "rarity": "epic"
+  }
+]

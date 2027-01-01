@@ -17,10 +17,7 @@
     common:    { key: 'common',    label: 'Sıradan',  stage: 'TEMEL',stars: '★',    symbol: '●', rank: 1, hpBase: 70  }
   };
 
-  // Fallback fixed catalog matching initial Supabase card_catalog seed
-  const FALLBACK_LEGENDARY = new Set([9, 15, 28, 39, 41, 48]);
-  const FALLBACK_EPIC = new Set([10, 14, 18, 20, 25, 31, 37, 45, 55]);
-  const FALLBACK_RARE = new Set([2, 5, 7, 13, 19, 22, 27, 33, 36, 42, 46, 50, 54, 58]);
+  // Fallback rarities come dynamically from birds-data.js (generated from birds-catalog.json)
 
   const TYPES = [
     {
@@ -85,7 +82,7 @@
     { name: 'Üstün Kuşkito Aurası', dmg: '210', desc: 'Sadece en efsanevi kuşların bildiği gizli teknik.' },
     { name: 'Altın Kanat Fırtınası', dmg: '230', desc: 'Göz kamaştıran altın ışıkla sahneyi ele geçirir.' },
     { name: 'Efsanevi Pofudukluk', dmg: '190+', desc: 'Karşı koyulamaz çekicilik; rakip teslim olur.' },
-    { name: 'Göklerin Hükümdarı', dmg: '240', desc: '59 kuş arasından seçilen mutlak şampiyon saldırısı.' },
+    { name: 'Göklerin Hükümdarı', dmg: '240', desc: 'Tüm kuşlar arasından seçilen mutlak şampiyon saldırısı.' },
     { name: 'Yıldız Işığı Dalışı', dmg: '220', desc: 'Holografik parıltıyla gökten meteor gibi iner.' }
   ];
 
@@ -255,16 +252,10 @@
     return [hrs, mins, secs].map((v) => String(v).padStart(2, '0')).join(':');
   }
 
-  function getFallbackRarityKey(num) {
-    if (FALLBACK_LEGENDARY.has(num)) return 'legendary';
-    if (FALLBACK_EPIC.has(num)) return 'epic';
-    if (FALLBACK_RARE.has(num)) return 'rare';
-    return 'common';
-  }
-
   function getBirdCardMeta(bird, index, total) {
     const cat = cardState.catalogMap.get(bird.id);
-    const rarityKey = (cat && RARITIES[cat.rarity]) ? cat.rarity : getFallbackRarityKey(index + 1);
+    const fallbackRarity = (bird && RARITIES[bird.rarity]) ? bird.rarity : 'common';
+    const rarityKey = (cat && RARITIES[cat.rarity]) ? cat.rarity : fallbackRarity;
     const rarity = RARITIES[rarityKey];
 
     const h = hashString(`${bird.id}-meta-v1`);
@@ -553,7 +544,9 @@
     const openBtnLabel = document.getElementById('btn-open-pack-label');
     if (!loggedOutBox || !loggedInBox || !pipsWrap) return;
 
-    const totalCatalog = getAllCardMetas().length || 59;
+    const totalCatalog = getAllCardMetas().length || 60;
+    const catalogCountEl = document.getElementById('tcg-catalog-count');
+    if (catalogCountEl) catalogCountEl.textContent = String(totalCatalog);
     const activeId = cardState.activeProfileId;
     const activeProfile = activeId ? cardState.profilesById[activeId] : null;
     const displayProfile = activeProfile || cardState.profilesById[cardState.viewingAlbum];
