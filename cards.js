@@ -128,8 +128,13 @@
       dragging: false
     },
 
-    // Pack modal
+    // Pack modal (3 phases: 'sealed' -> 'stack' -> 'summary')
     packType: 'standard',
+    packPhase: 'sealed',
+    packStackIndex: 0,
+    packTopFlipped: false,
+    packAnimLock: false,
+    packIsDemo: false,
     packCards: [], // { meta, isNew, quantity, revealed }
 
     // Legendary cinematic reveal state
@@ -952,16 +957,19 @@
       const colMap = cardState.collections[cardState.activeProfileId];
       if (colMap) {
         (res.cards || []).forEach((c) => {
+          const prev = colMap.get(c.bird_id);
+          const qty = Math.max(prev ? prev.quantity : 0, c.quantity || 1);
           colMap.set(c.bird_id, {
-            quantity: c.quantity,
-            first_obtained_at: new Date().toISOString()
+            quantity: qty,
+            first_obtained_at: (prev && prev.first_obtained_at) || new Date().toISOString()
           });
         });
       }
 
       cardState.viewingAlbum = cardState.activeProfileId;
+      cardState.packIsDemo = false;
       renderAllTcgUI();
-      renderBoosterPackModal();
+      startBoosterPackFlow();
       app.openModal('modal-pack-open');
     } catch {
       app.showToast('Paket açılırken bağlantı hatası oluştu');
@@ -971,14 +979,19 @@
     }
   }
 
-  function renderBoosterPackModal() {
+  function startBoosterPackFlow() {
+    cardState.packPhase = 'sealed';
+    cardState.packStackIndex = 0;
+    cardState.packTopFlipped = false;
+    cardState.packAnimLock = false;
+
     const modalCard = document.getElementById('pack-modal-card');
     const titleEl = document.getElementById('pack-modal-title');
     const subEl = document.getElementById('pack-subtitle');
-    const row = document.getElementById('pack-cards-row');
-    const remainingNote = document.getElementById('pack-remaining-note');
-    const newPackBtn = document.getElementById('btn-pack-new');
-    if (!row) return;
+    const seriesTag = document.getElementById('booster-series-tag');
+    const packNameEl = document.getElementById('booster-pack-name');
+    const pouch = document.getElementById('booster-pouch');
+    const pouchSparks = document.getElementById('booster-sparks');
 
     const isGolden = cardState.packType === 'golden';
     if (modalCard) modalCard.classList.toggle('is-golden-pack', isGolden);
@@ -986,6 +999,34 @@
       titleEl.textContent = isGolden
         ? '✦ Şanslı %5 Altın Kuşkito Paketi!'
         : 'Kuşkito Paketi (5 Kart)';
+    }
+    if (subEl) subEl.textContent = 'Paketi yırtıp 5 kartı üst üste desteden tek tek aç!';
+    if (seriesTag) seriesTag.textContent = isGolden ? '✦ ALTIN SERİ ✦' : 'KUŞKİTO TCG';
+    if (packNameEl) packNameEl.textContent = isGolden ? 'ALTIN PAKET' : 'STANDART PAKET';
+    if (pouch) pouch.classList.remove('is-tearing');
+    if (pouchSparks) pouchSparks.innerHTML = '';
+
+    updatePackFooter();
+    showPackPhase('sealed');
+  }
+
+  function updatePackFooter() {
+    const remainingNote = document.getElementById('pack-remaining-note');
+    const newPackBtn = document.getElementById('btn-pack-new');
+    const skipBtn = document.getElementById('btn-pack-reveal-all');
+
+    if (skipBtn) {
+      skipBtn.classList.toggle('hidden', cardState.packPhase === 'summary');
+      skipBtn.textContent = cardState.packPhase === 'sealed' ? 'Hemen Aç' : 'Tümünü Geç';
+    }
+
+    if (cardState.packIsDemo) {
+      if (remainingNote) remainingNote.textContent = 'Önizleme paketi (hesaba işlenmez)';
+      if (newPackBtn) {
+        newPackBtn.disabled = false;
+        newPackBtn.textContent = 'Tekrar Dene';
+      }
+      return;
     }
 
     const activeProfile = cardState.activeProfileId ? cardState.profilesById[cardState.activeProfileId] : null;
@@ -1001,43 +1042,271 @@
         ? (packStatus.nextIsGolden ? '✦ Altın Paket Aç' : `Bir Paket Daha Aç (${packStatus.available})`)
         : 'Paket Hakkı Bitti';
     }
+  }
 
-    const updateSubtitle = () => {
-      const opened = cardState.packCards.filter((c) => c.revealed).length;
-      if (!subEl) return;
-      subEl.textContent = opened === cardState.packCards.length
-        ? 'Tüm kartlar albümüne eklendi! 3D incelemek için istediğin karta dokun.'
-        : `Kartlara tek tek dokunup çevir (${opened}/${cardState.packCards.length} açık) — 5. kart sürprizli!`;
-    };
-    updateSubtitle();
+  function showPackPhase(phase) {
+    cardState.packPhase = phase;
+    document.getElementById('pack-sealed-stage').classList.toggle('hidden', phase !== 'sealed');
+    document.getElementById('pack-stack-stage').classList.toggle('hidden', phase !== 'stack');
+    document.getElementById('pack-summary-stage').classList.toggle('hidden', phase !== 'summary');
+    updatePackFooter();
+  }
 
+  function spawnPouchTearSparks() {
+    const wrap = document.getElementById('booster-sparks');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const isGolden = cardState.packType === 'golden';
+    const colors = isGolden ? ['#fef08a', '#facc15', '#ffffff'] : ['#93c5fd', '#60a5fa', '#ffffff'];
+    for (let i = 0; i < 16; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'epic-spark';
+      const dx = (Math.random() - 0.5) * 210;
+      const dy = -40 - Math.random() * 110;
+      sp.style.setProperty('--dx', `${dx.toFixed(0)}px`);
+      sp.style.setProperty('--dy', `${dy.toFixed(0)}px`);
+      sp.style.setProperty('--sz', `${(6 + Math.random() * 6).toFixed(1)}px`);
+      sp.style.setProperty('--dur', `${(0.45 + Math.random() * 0.35).toFixed(2)}s`);
+      sp.style.setProperty('--delay', `${(Math.random() * 0.08).toFixed(2)}s`);
+      sp.style.setProperty('--col', colors[i % colors.length]);
+      wrap.appendChild(sp);
+    }
+  }
+
+  function tearOpenBoosterPouch() {
+    if (cardState.packPhase !== 'sealed' || cardState.packAnimLock) return;
+    const pouch = document.getElementById('booster-pouch');
+    if (!pouch) return;
+
+    cardState.packAnimLock = true;
+    spawnPouchTearSparks();
+    pouch.classList.add('is-tearing');
+
+    setTimeout(() => {
+      cardState.packAnimLock = false;
+      enterPackStackStage();
+    }, 560);
+  }
+
+  function enterPackStackStage() {
+    cardState.packStackIndex = 0;
+    cardState.packTopFlipped = false;
+    showPackPhase('stack');
+    buildPackStackDeck();
+    renderPackOpenedTray();
+    updateStackStatusUI();
+  }
+
+  function buildPackStackDeck() {
+    const deck = document.getElementById('pack-stack-deck');
+    if (!deck) return;
+    deck.innerHTML = '';
+
+    // Build all 5 stacked cards in DOM so underlying cards glide up smoothly when top card flicks off!
+    cardState.packCards.forEach((entry, idx) => {
+      const item = document.createElement('div');
+      item.className = 'pack-stack-item';
+      item.dataset.stackIdx = String(idx);
+      item.dataset.depth = String(idx - cardState.packStackIndex);
+
+      const slot = buildCardElement(entry.meta, { flipped: true, eager: true });
+      item.appendChild(slot);
+      deck.appendChild(item);
+    });
+  }
+
+  function renderPackOpenedTray() {
+    const tray = document.getElementById('pack-opened-tray');
+    if (!tray) return;
+    tray.innerHTML = '';
+
+    cardState.packCards.forEach((entry, idx) => {
+      const cell = document.createElement('div');
+      cell.className = 'pack-tray-slot';
+      if (idx < cardState.packStackIndex) {
+        cell.classList.add('is-filled');
+        cell.dataset.rarity = entry.meta.rarityKey;
+        const img = document.createElement('img');
+        img.src = entry.meta.bird.src;
+        img.alt = entry.meta.bird.name;
+        cell.appendChild(img);
+      } else if (idx === cardState.packStackIndex) {
+        cell.classList.add('is-current');
+        cell.textContent = String(idx + 1);
+      } else {
+        cell.textContent = String(idx + 1);
+      }
+      tray.appendChild(cell);
+    });
+  }
+
+  function updateStackStatusUI() {
+    const counter = document.getElementById('pack-stack-counter');
+    const tag = document.getElementById('pack-stack-tag');
+    const epicCallout = document.getElementById('pack-epic-callout');
+    const hint = document.getElementById('pack-stack-hint');
+    const subEl = document.getElementById('pack-subtitle');
+
+    const total = cardState.packCards.length;
+    const idx = cardState.packStackIndex;
+    const entry = cardState.packCards[idx];
+    const isFinal = idx === total - 1;
+
+    if (counter) {
+      counter.textContent = isFinal ? `Kart ${idx + 1} / ${total} • Son Kart!` : `Kart ${idx + 1} / ${total}`;
+      counter.classList.toggle('is-final-card', isFinal);
+    }
+
+    if (tag) {
+      if (cardState.packTopFlipped && entry) {
+        tag.className = 'pack-reveal-tag is-shown ' + (entry.isNew ? 'is-new' : 'is-dupe');
+        tag.textContent = entry.isNew ? 'YENİ!' : `×${entry.quantity}`;
+      } else {
+        tag.className = 'pack-reveal-tag';
+      }
+    }
+
+    if (epicCallout) {
+      const showEpic = cardState.packTopFlipped && entry && entry.meta.rarityKey === 'epic';
+      epicCallout.classList.toggle('hidden', !showEpic);
+    }
+
+    if (hint) {
+      if (!cardState.packTopFlipped) {
+        hint.textContent = isFinal ? 'Son kartı açmak için dokun!' : 'Kartı açmak için dokun';
+      } else {
+        hint.textContent = isFinal ? 'Özeti görmek için dokun veya kaydır →' : 'Sonraki kart için dokun veya kaydır →';
+      }
+    }
+
+    if (subEl) {
+      subEl.textContent = !cardState.packTopFlipped
+        ? 'Destenin en üstündeki karta dokunup çevir!'
+        : 'Kartı beğendin mi? Dokun veya kaydır, sıradaki kart gelsin!';
+    }
+  }
+
+  function triggerEpicMiniEffect(itemEl) {
+    const ring = document.getElementById('epic-burst-ring');
+    const sparksWrap = document.getElementById('epic-sparks');
+
+    if (itemEl) {
+      itemEl.classList.remove('is-epic-pop');
+      void itemEl.offsetWidth;
+      itemEl.classList.add('is-epic-pop');
+    }
+
+    if (ring) {
+      ring.classList.remove('is-firing');
+      void ring.offsetWidth;
+      ring.classList.add('is-firing');
+    }
+
+    if (sparksWrap) {
+      sparksWrap.innerHTML = '';
+      const colors = ['#c084fc', '#38bdf8', '#f472b6', '#a78bfa', '#ffffff'];
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'epic-spark';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+        const dist = 95 + Math.random() * 95;
+        sp.style.setProperty('--dx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        sp.style.setProperty('--dy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+        sp.style.setProperty('--sz', `${(7 + Math.random() * 7).toFixed(1)}px`);
+        sp.style.setProperty('--dur', `${(0.58 + Math.random() * 0.34).toFixed(2)}s`);
+        sp.style.setProperty('--delay', `${(Math.random() * 0.08).toFixed(2)}s`);
+        sp.style.setProperty('--col', colors[i % colors.length]);
+        sparksWrap.appendChild(sp);
+      }
+    }
+  }
+
+  function flipTopStackCard() {
+    if (cardState.packPhase !== 'stack' || cardState.packTopFlipped || cardState.packAnimLock) return;
+    const idx = cardState.packStackIndex;
+    const entry = cardState.packCards[idx];
+    if (!entry) return;
+
+    const topItem = document.querySelector(`.pack-stack-item[data-stack-idx="${idx}"]`);
+    const topSlot = topItem && topItem.querySelector('.poke-card-slot');
+    if (!topItem || !topSlot) return;
+
+    cardState.packTopFlipped = true;
+    entry.revealed = true;
+    topSlot.classList.remove('is-flipped');
+    attachGridTilt(topSlot);
+    updateStackStatusUI();
+
+    if (entry.meta.rarityKey === 'legendary') {
+      // Exact click on the Legendary card triggers the grand full-screen 3-spin ceremony!
+      triggerLegendaryReveal(entry);
+    } else if (entry.meta.rarityKey === 'epic') {
+      // Crisp, punchy Epik Holo mini-animation right on top of the stack!
+      triggerEpicMiniEffect(topItem);
+    }
+  }
+
+  function flickTopStackCard(direction = 'right') {
+    if (cardState.packPhase !== 'stack' || !cardState.packTopFlipped || cardState.packAnimLock) return;
+    const idx = cardState.packStackIndex;
+    const topItem = document.querySelector(`.pack-stack-item[data-stack-idx="${idx}"]`);
+    if (!topItem) return;
+
+    cardState.packAnimLock = true;
+    topItem.classList.add(direction === 'left' ? 'is-flicking-left' : 'is-flicking-right');
+
+    const epicCallout = document.getElementById('pack-epic-callout');
+    if (epicCallout) epicCallout.classList.add('hidden');
+    const tag = document.getElementById('pack-stack-tag');
+    if (tag) tag.className = 'pack-reveal-tag';
+
+    setTimeout(() => {
+      topItem.remove();
+      cardState.packStackIndex += 1;
+      cardState.packTopFlipped = false;
+      cardState.packAnimLock = false;
+
+      if (cardState.packStackIndex >= cardState.packCards.length) {
+        enterPackSummaryStage();
+        return;
+      }
+
+      // Smoothly glide remaining stacked cards up by 1 depth level!
+      document.querySelectorAll('#pack-stack-deck .pack-stack-item').forEach((el) => {
+        const i = Number(el.dataset.stackIdx);
+        el.dataset.depth = String(i - cardState.packStackIndex);
+      });
+
+      renderPackOpenedTray();
+      updateStackStatusUI();
+    }, 310);
+  }
+
+  function enterPackSummaryStage() {
+    cardState.packCards.forEach((c) => { c.revealed = true; });
+    showPackPhase('summary');
+
+    const subEl = document.getElementById('pack-subtitle');
+    if (subEl) subEl.textContent = 'Paketten çıkan 5 kartın özeti — 3D incelemek için bir karta tıkla!';
+
+    const row = document.getElementById('pack-cards-row');
+    if (!row) return;
     row.innerHTML = '';
+
     cardState.packCards.forEach((entry) => {
       const wrap = document.createElement('div');
       wrap.className = 'pack-card-wrap';
 
       const tag = document.createElement('span');
-      tag.className = 'pack-reveal-tag ' + (entry.isNew ? 'is-new' : 'is-dupe') + (entry.revealed ? ' is-shown' : '');
+      tag.className = 'pack-reveal-tag is-shown ' + (entry.isNew ? 'is-new' : 'is-dupe');
       tag.textContent = entry.isNew ? 'YENİ!' : `×${entry.quantity}`;
 
-      const slot = buildCardElement(entry.meta, { flipped: !entry.revealed, eager: true });
-      if (entry.revealed) attachGridTilt(slot);
-
+      const slot = buildCardElement(entry.meta, { flipped: false, eager: true });
+      attachGridTilt(slot);
       slot.addEventListener('click', () => {
-        if (!entry.revealed) {
-          entry.revealed = true;
-          slot.classList.remove('is-flipped');
-          tag.classList.add('is-shown');
-          attachGridTilt(slot);
-          updateSubtitle();
-          if (entry.meta.rarityKey === 'legendary') {
-            // Trigger full cinematic spin-in reveal the exact moment user clicks a Legendary card!
-            triggerLegendaryReveal(entry);
-          }
-        } else {
-          if (window.KuskitoApp) window.KuskitoApp.closeModal('modal-pack-open');
-          openInspector(entry.meta.bird.id);
-        }
+        if (window.KuskitoApp) window.KuskitoApp.closeModal('modal-pack-open');
+        openInspector(entry.meta.bird.id);
       });
 
       wrap.appendChild(tag);
@@ -1047,39 +1316,66 @@
   }
 
   function revealAllPackCards() {
-    const row = document.getElementById('pack-cards-row');
-    const sub = document.getElementById('pack-subtitle');
-    const wraps = row ? Array.from(row.querySelectorAll('.pack-card-wrap')) : [];
-    let delay = 0;
-    let firstUnrevealedLegendary = null;
+    if (cardState.packPhase === 'summary') return;
+    cardState.packAnimLock = false;
+    enterPackSummaryStage();
+  }
 
-    cardState.packCards.forEach((entry, idx) => {
-      if (entry.revealed) return;
-      entry.revealed = true;
-      if (entry.meta.rarityKey === 'legendary' && !firstUnrevealedLegendary) {
-        firstUnrevealedLegendary = entry;
-      }
-      const wrap = wraps[idx];
-      if (wrap) {
-        const slot = wrap.querySelector('.poke-card-slot');
-        const tag = wrap.querySelector('.pack-reveal-tag');
-        const d = delay;
-        setTimeout(() => {
-          if (slot) {
-            slot.classList.remove('is-flipped');
-            attachGridTilt(slot);
+  function setupPackGestures() {
+    const pouch = document.getElementById('booster-pouch');
+    if (pouch) {
+      let startX = null;
+      pouch.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+      pouch.addEventListener('pointermove', (e) => {
+        if (startX === null) return;
+        if (Math.abs(e.clientX - startX) > 36) {
+          startX = null;
+          tearOpenBoosterPouch();
+        }
+      });
+      pouch.addEventListener('pointerup', () => {
+        if (startX !== null) {
+          startX = null;
+          tearOpenBoosterPouch();
+        }
+      });
+      pouch.addEventListener('pointercancel', () => { startX = null; });
+      pouch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          tearOpenBoosterPouch();
+        }
+      });
+    }
+
+    const arena = document.getElementById('pack-stack-arena');
+    if (arena) {
+      let downX = null;
+      let downY = null;
+      arena.addEventListener('pointerdown', (e) => {
+        downX = e.clientX;
+        downY = e.clientY;
+      });
+      arena.addEventListener('pointerup', (e) => {
+        if (downX === null) return;
+        const dx = e.clientX - downX;
+        const dy = e.clientY - downY;
+        downX = null;
+        downY = null;
+
+        if (!cardState.packTopFlipped) {
+          if (Math.hypot(dx, dy) < 60) {
+            flipTopStackCard();
           }
-          if (tag) tag.classList.add('is-shown');
-        }, d);
-        delay += 120;
-      }
-    });
-
-    if (sub) sub.textContent = 'Tüm kartlar albümüne eklendi! 3D incelemek için istediğin karta dokun.';
-    if (firstUnrevealedLegendary) {
-      setTimeout(() => {
-        triggerLegendaryReveal(firstUnrevealedLegendary);
-      }, Math.max(260, delay + 140));
+        } else {
+          if (Math.abs(dx) >= 42) {
+            flickTopStackCard(dx < 0 ? 'left' : 'right');
+          } else if (Math.hypot(dx, dy) < 30) {
+            flickTopStackCard('right');
+          }
+        }
+      });
+      arena.addEventListener('pointercancel', () => { downX = null; downY = null; });
     }
   }
 
@@ -1492,7 +1788,14 @@
 
     // Booster Pack modal buttons
     document.getElementById('btn-pack-reveal-all').addEventListener('click', revealAllPackCards);
-    document.getElementById('btn-pack-new').addEventListener('click', triggerOpenPack);
+    document.getElementById('btn-pack-new').addEventListener('click', () => {
+      if (cardState.packIsDemo) {
+        window.KuskitoCards.previewPack();
+      } else {
+        triggerOpenPack();
+      }
+    });
+    setupPackGestures();
 
     // Legendary Reveal overlay buttons
     document.getElementById('btn-legendary-back').addEventListener('click', closeLegendaryReveal);
@@ -1548,8 +1851,11 @@
     syncCloudState(true).then(() => {
       try {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('demo') === 'legendary') {
+        const demo = params.get('demo');
+        if (demo === 'legendary') {
           window.KuskitoCards.previewLegendaryReveal();
+        } else if (demo === 'pack' || demo === 'golden') {
+          window.KuskitoCards.previewPack(demo === 'golden' ? 'golden' : 'standard');
         }
       } catch {}
     });
@@ -1570,6 +1876,23 @@
       if (meta) {
         triggerLegendaryReveal({ meta, isNew: true, quantity: 1, revealed: true });
       }
+    },
+    previewPack(packType = 'standard') {
+      const app = window.KuskitoApp;
+      if (!app) return;
+      const allMetas = getAllCardMetas();
+      const pick = (r, skip = 0) => allMetas.filter((m) => m.rarityKey === r)[skip] || allMetas[0];
+      cardState.packType = packType;
+      cardState.packIsDemo = true;
+      cardState.packCards = [
+        { meta: pick('common', 0), isNew: true, quantity: 1, revealed: false },
+        { meta: pick('rare', 0), isNew: true, quantity: 1, revealed: false },
+        { meta: pick('epic', 13), isNew: true, quantity: 1, revealed: false }, // Kuş #60 Epik Holo!
+        { meta: pick('common', 1), isNew: false, quantity: 2, revealed: false },
+        { meta: pick('legendary', 0), isNew: true, quantity: 1, revealed: false }
+      ];
+      startBoosterPackFlow();
+      app.openModal('modal-pack-open');
     }
   };
 

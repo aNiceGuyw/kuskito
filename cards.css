@@ -2007,3 +2007,543 @@
     animation: legendaryFadeUp 0.3s ease forwards !important;
   }
 }
+
+
+/* ==================== Interactive Foil Booster Pouch & Stacked 5-Card Deck ==================== */
+
+.pack-body {
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pack-stage-hint {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Phase 1: Sealed Foil Booster Pouch */
+.pack-sealed-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 12px 0;
+  width: 100%;
+  touch-action: none;
+}
+
+.booster-pouch {
+  position: relative;
+  width: clamp(205px, 52vw, 248px);
+  aspect-ratio: 62 / 94;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.36));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.booster-pouch:hover:not(.is-tearing) {
+  transform: translateY(-6px) scale(1.03) rotate(-1deg);
+}
+
+.booster-pouch:active:not(.is-tearing) {
+  transform: scale(0.98);
+}
+
+.booster-cap {
+  position: relative;
+  height: 17%;
+  border-radius: 10px 10px 2px 2px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 38%, #1e3a8a 74%, #60a5fa 100%);
+  border: 1.5px solid rgba(191, 219, 254, 0.55);
+  border-bottom: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.booster-body {
+  position: relative;
+  flex: 1;
+  border-radius: 2px 2px 10px 10px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(96, 165, 250, 0.34), transparent 62%),
+    linear-gradient(155deg, #1e3a8a 0%, #0f172a 48%, #1d4ed8 100%);
+  border: 1.5px solid rgba(191, 219, 254, 0.55);
+  border-top: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px 0;
+  color: #eff6ff;
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* Golden Pack Pouch variant */
+.modal-pack-card.is-golden-pack .booster-cap {
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 40%, #b45309 75%, #fde047 100%);
+  border-color: rgba(254, 240, 138, 0.8);
+}
+
+.modal-pack-card.is-golden-pack .booster-body {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(254, 240, 138, 0.38), transparent 60%),
+    linear-gradient(155deg, #78350f 0%, #1c1303 48%, #b45309 100%);
+  border-color: rgba(254, 240, 138, 0.8);
+  color: #fef9c3;
+}
+
+.modal-pack-card.is-golden-pack .booster-pouch {
+  filter: drop-shadow(0 18px 36px rgba(234, 179, 8, 0.42));
+}
+
+.booster-crimp {
+  display: block;
+  width: 100%;
+  height: 11px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0 4px,
+    rgba(0, 0, 0, 0.24) 4px 8px
+  );
+  opacity: 0.72;
+}
+
+.booster-crimp.is-bottom {
+  margin-top: 10px;
+  width: calc(100% + 28px);
+}
+
+.booster-tear-line {
+  width: 100%;
+  padding: 4px 10px;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.65);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.booster-foil-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(255, 255, 255, 0.08) 54%,
+    transparent 66%
+  );
+  pointer-events: none;
+  animation: pouchGlint 3.2s ease-in-out infinite;
+}
+
+@keyframes pouchGlint {
+  0%   { transform: translateX(-55%); }
+  55%  { transform: translateX(65%); }
+  100% { transform: translateX(65%); }
+}
+
+.booster-series-tag {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  position: relative;
+  z-index: 2;
+}
+
+.booster-emblem {
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2), rgba(15, 23, 42, 0.45));
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 28px rgba(96, 165, 250, 0.4);
+  position: relative;
+  z-index: 2;
+}
+
+.modal-pack-card.is-golden-pack .booster-emblem {
+  border-color: rgba(254, 240, 138, 0.8);
+  box-shadow: 0 0 32px rgba(250, 204, 21, 0.55);
+}
+
+.booster-pack-name {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.booster-pack-count {
+  font-size: 11.5px;
+  font-weight: 800;
+  opacity: 0.82;
+  letter-spacing: 0.12em;
+  position: relative;
+  z-index: 2;
+}
+
+.booster-light-beam {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  width: 120%;
+  height: 18px;
+  transform: translate(-50%, -50%) scaleX(0);
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffffff 0%, #93c5fd 50%, transparent 76%);
+  filter: blur(5px);
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.modal-pack-card.is-golden-pack .booster-light-beam {
+  background: radial-gradient(circle, #ffffff 0%, #fde047 50%, transparent 76%);
+}
+
+.booster-sparks {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Tear-open choreography */
+.booster-pouch.is-tearing .booster-cap {
+  animation: pouchCapRip 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.booster-pouch.is-tearing .booster-body {
+  animation: pouchBodyDrop 0.56s cubic-bezier(0.4, 0, 0.2, 1) 0.12s forwards;
+}
+
+.booster-pouch.is-tearing .booster-light-beam {
+  animation: pouchLightFlash 0.54s ease-out forwards;
+}
+
+@keyframes pouchCapRip {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  35%  { transform: translate3d(28px, -26px, 0) rotate(11deg); opacity: 1; }
+  100% { transform: translate3d(95px, -110px, 0) rotate(26deg); opacity: 0; }
+}
+
+@keyframes pouchBodyDrop {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(72px) scale(0.9); opacity: 0; }
+}
+
+@keyframes pouchLightFlash {
+  0%   { transform: translate(-50%, -50%) scaleX(0.1) scaleY(1); opacity: 0; }
+  35%  { transform: translate(-50%, -50%) scaleX(1.35) scaleY(3.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scaleX(1.8) scaleY(0.5); opacity: 0; }
+}
+
+/* Phase 2: Stacked 5-Card Deck */
+.pack-stack-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: stackStageIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stackStageIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pack-stack-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 28px;
+  flex-wrap: wrap;
+}
+
+.pack-stack-counter {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pack-stack-counter.is-final-card {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pack-epic-callout {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #a855f7, #38bdf8);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.5);
+  animation: epicBadgePop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes epicBadgePop {
+  0%   { opacity: 0; transform: scale(0.5) translateY(6px); }
+  70%  { opacity: 1; transform: scale(1.12) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.pack-stack-arena {
+  position: relative;
+  width: clamp(220px, 58vw, 276px);
+  aspect-ratio: 63 / 88;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 16px;
+  touch-action: none;
+}
+
+.pack-stack-deck {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1200px;
+}
+
+.pack-stack-item {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.3s ease;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.pack-stack-item[data-depth="0"] {
+  z-index: 10;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  pointer-events: auto;
+}
+
+.pack-stack-item[data-depth="1"] {
+  z-index: 9;
+  transform: translate3d(0, 9px, 0) scale(0.962) rotate(-1.1deg);
+  filter: brightness(0.88);
+}
+
+.pack-stack-item[data-depth="2"] {
+  z-index: 8;
+  transform: translate3d(0, 17px, 0) scale(0.924) rotate(1.2deg);
+  filter: brightness(0.76);
+}
+
+.pack-stack-item[data-depth="3"] {
+  z-index: 7;
+  transform: translate3d(0, 24px, 0) scale(0.888) rotate(-1.4deg);
+  filter: brightness(0.65);
+}
+
+.pack-stack-item[data-depth="4"] {
+  z-index: 6;
+  transform: translate3d(0, 30px, 0) scale(0.855) rotate(1.4deg);
+  filter: brightness(0.56);
+}
+
+.pack-stack-item.is-flicking-right {
+  z-index: 15;
+  pointer-events: none;
+  transform: translate3d(135%, -26px, 0) rotate(18deg) scale(0.94) !important;
+  opacity: 0 !important;
+  transition: transform 0.32s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.28s ease !important;
+}
+
+.pack-stack-item.is-flicking-left {
+  z-index: 15;
+  pointer-events: none;
+  transform: translate3d(-135%, -26px, 0) rotate(-18deg) scale(0.94) !important;
+  opacity: 0 !important;
+  transition: transform 0.32s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.28s ease !important;
+}
+
+/* Epik Holo Crisp Mini-Animation (exciting & fast, lighter than Legendary!) */
+.pack-stack-item.is-epic-pop {
+  animation: epicCardPop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes epicCardPop {
+  0%   { transform: scale(1) translateY(0); filter: brightness(1); }
+  35%  { transform: scale(1.1) translateY(-10px); filter: brightness(1.38) drop-shadow(0 0 30px rgba(168, 85, 247, 0.8)); }
+  68%  { transform: scale(1.03) translateY(-2px); filter: brightness(1.12) drop-shadow(0 0 22px rgba(56, 189, 248, 0.65)); }
+  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+}
+
+.epic-burst-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 210px;
+  height: 210px;
+  border-radius: 999px;
+  border: 3px solid #c084fc;
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.75), inset 0 0 22px rgba(56, 189, 248, 0.55);
+  transform: translate(-50%, -50%) scale(0.3);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.epic-burst-ring.is-firing {
+  animation: epicRingExpand 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes epicRingExpand {
+  0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.95); opacity: 0; }
+}
+
+.epic-sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.epic-spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sz, 9px);
+  height: var(--sz, 9px);
+  background: var(--col, #c084fc);
+  clip-path: polygon(50% 0%, 66% 34%, 100% 50%, 66% 66%, 50% 100%, 34% 66%, 0% 50%, 34% 34%);
+  box-shadow: 0 0 10px var(--col, #c084fc);
+  opacity: 0;
+  animation: epicSparkFly var(--dur, 0.75s) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) forwards;
+}
+
+@keyframes epicSparkFly {
+  0%   { transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.3) rotate(0deg); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(-50%, -50%) translate3d(var(--dx, 100px), var(--dy, -100px), 0) scale(1.05) rotate(140deg); opacity: 0; }
+}
+
+/* Opened Mini-Tray Below Stack */
+.pack-opened-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pack-tray-slot {
+  width: 44px;
+  height: 58px;
+  border-radius: 7px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.pack-tray-slot.is-current {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.pack-tray-slot.is-filled {
+  border-style: solid;
+  animation: trayPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pack-tray-slot.is-filled[data-rarity="legendary"] { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.45); }
+.pack-tray-slot.is-filled[data-rarity="epic"]      { border-color: #c084fc; box-shadow: 0 0 10px rgba(192, 132, 252, 0.4); }
+.pack-tray-slot.is-filled[data-rarity="rare"]      { border-color: #60a5fa; }
+.pack-tray-slot.is-filled[data-rarity="common"]    { border-color: var(--border-strong); }
+
+.pack-tray-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes trayPop {
+  0%   { transform: scale(0.75); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Phase 3: Summary Stage */
+.pack-summary-stage {
+  width: 100%;
+  animation: stackStageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 767px) {
+  .pack-body {
+    min-height: 390px;
+    padding: 14px 12px;
+  }
+
+  .pack-stack-arena {
+    width: min(226px, 60vw);
+    margin: 4px 0 14px;
+  }
+
+  .pack-tray-slot {
+    width: 38px;
+    height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booster-foil-sheen,
+  .epic-burst-ring,
+  .epic-spark {
+    animation: none !important;
+  }
+}
