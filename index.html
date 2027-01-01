@@ -399,33 +399,86 @@
 
     <!-- ==================== CARDS COLLECTION VIEW ==================== -->
     <section id="view-cards" class="view-section hidden" role="tabpanel" aria-labelledby="tab-cards">
+      <!-- Account & Pack Hub -->
+      <div class="tcg-hero card" id="tcg-hero">
+        <div class="tcg-account-side">
+          <div class="tcg-account-top">
+            <span class="tcg-brand-pill">KUŞKİTO TCG</span>
+            <span class="tcg-sync-badge" id="tcg-sync-status">Bulut Senkron</span>
+          </div>
+
+          <div id="tcg-logged-out-box" class="tcg-auth-prompt">
+            <h1 class="tcg-hero-title">Hesabını Seç &amp; Paket Aç</h1>
+            <p class="tcg-hero-desc">Ömerkuş veya Cansukuş profiliyle giriş yap, her 4 saatte 1 paket biriktir ve 59 kartlık koleksiyonu tamamla.</p>
+            <div class="tcg-login-quick-btns">
+              <button type="button" class="btn btn-primary btn-sm" data-login-profile="omerkus">Ömerkuş ile Gir</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-login-profile="cansukus">Cansukuş ile Gir</button>
+            </div>
+          </div>
+
+          <div id="tcg-logged-in-box" class="tcg-auth-active hidden">
+            <div class="tcg-user-row">
+              <span class="tcg-online-dot" aria-hidden="true"></span>
+              <h1 class="tcg-hero-title" id="tcg-active-name">Ömerkuş</h1>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-tcg-switch-account">Değiştir / Çıkış</button>
+            </div>
+            <p class="tcg-hero-desc" id="tcg-active-summary">0 / 59 benzersiz kart toplandı</p>
+          </div>
+        </div>
+
+        <div class="tcg-pack-side" id="tcg-pack-side">
+          <div class="tcg-pack-head">
+            <div class="tcg-pack-pips" id="tcg-pack-pips" aria-label="Hazır paket hakkı"></div>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-tcg-odds" title="Paket nadirlik oranlarını gör">Oranlar</button>
+          </div>
+          <div class="tcg-pack-meta">
+            <span class="tcg-timer-text" id="tcg-timer-text">Yükleniyor...</span>
+            <span class="tcg-golden-pill" id="tcg-golden-pill">Altın pakete 4 paket</span>
+          </div>
+          <button type="button" class="btn btn-primary tcg-open-pack-btn" id="btn-open-pack">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+            </svg>
+            <span id="btn-open-pack-label">Paket Aç</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Album Switcher & Filters -->
       <div class="cards-toolbar">
         <div class="cards-toolbar-top">
-          <div class="cards-title-group">
-            <h1 class="cards-heading">Kuşkito Kartları</h1>
-            <p class="cards-subtext">Kartların üzerinde gezdir veya 3D incelemek için bir karta tıkla.</p>
+          <div class="album-switcher" role="tablist" aria-label="Albüm seçimi">
+            <button type="button" class="album-tab is-active" id="album-tab-omerkus" role="tab" aria-selected="true" data-album="omerkus">
+              <span class="album-tab-name">Ömerkuş</span>
+              <span class="album-tab-you hidden" id="album-you-omerkus">Sen</span>
+              <span class="pill-count" id="album-count-omerkus">0/59</span>
+            </button>
+            <button type="button" class="album-tab" id="album-tab-cansukus" role="tab" aria-selected="false" data-album="cansukus">
+              <span class="album-tab-name">Cansukuş</span>
+              <span class="album-tab-you hidden" id="album-you-cansukus">Sen</span>
+              <span class="pill-count" id="album-count-cansukus">0/59</span>
+            </button>
           </div>
+
           <div class="cards-actions">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="chk-cards-owned-only" />
+              <span>Sadece açıklar</span>
+            </label>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-cards-sort" title="Sıralamayı değiştir">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16" />
               </svg>
               <span id="cards-sort-label">Nadirliğe Göre</span>
             </button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-cards-sync-tier" title="Tier List sıralamasına göre nadirlikleri güncelle">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-tcg-refresh" title="Albümleri yenile">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
                 <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                 <path d="M16 16h5v5" />
               </svg>
-              <span>Tier'a Göre Nadirlik</span>
-            </button>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-open-pack">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-              </svg>
-              <span>Paket Aç</span>
+              <span class="hide-xs">Yenile</span>
             </button>
           </div>
         </div>
@@ -642,19 +695,15 @@
         </button>
       </div>
 
-      <div class="inspect-controls-panel">
-        <div class="inspect-edit-name">
-          <label for="inspect-name-input">Kart İsmi</label>
-          <input type="text" id="inspect-name-input" class="text-input inspect-input" maxlength="26" placeholder="Kuşa lakap ver..." />
+      <div class="inspect-controls-panel inspect-ownership-bar">
+        <div class="inspect-owner-chip" id="inspect-owner-omerkus">
+          <span class="inspect-owner-name">Ömerkuş</span>
+          <span class="inspect-owner-qty" id="inspect-qty-omerkus">Yok</span>
         </div>
-        <div class="inspect-edit-rarity">
-          <span class="inspect-control-label">Nadirlik</span>
-          <div class="inspect-rarity-btns" id="inspect-rarity-btns">
-            <button type="button" class="rarity-pick-btn" data-rarity="common">Sıradan</button>
-            <button type="button" class="rarity-pick-btn" data-rarity="rare">Nadir</button>
-            <button type="button" class="rarity-pick-btn" data-rarity="epic">Epik</button>
-            <button type="button" class="rarity-pick-btn" data-rarity="legendary">Efsanevi</button>
-          </div>
+        <div class="inspect-fixed-note">Sabit Nadirlik</div>
+        <div class="inspect-owner-chip" id="inspect-owner-cansukus">
+          <span class="inspect-owner-name">Cansukuş</span>
+          <span class="inspect-owner-qty" id="inspect-qty-cansukus">Yok</span>
         </div>
       </div>
     </div>
@@ -662,11 +711,11 @@
 
   <!-- Booster Pack Opener Modal -->
   <div class="modal-backdrop hidden" id="modal-pack-open" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title">
-    <div class="modal-card modal-pack-card">
+    <div class="modal-card modal-pack-card" id="pack-modal-card">
       <div class="modal-header">
         <div>
           <h3 id="pack-modal-title">Kuşkito Paketi (5 Kart)</h3>
-          <p class="pack-subtitle" id="pack-subtitle">Kartlara tek tek dokunup çevir — en az 1 Epik veya Efsanevi garantili!</p>
+          <p class="pack-subtitle" id="pack-subtitle">Kartlara tek tek dokunup çevir — 5. kart sürprizli!</p>
         </div>
         <button type="button" class="icon-btn" data-close-modal="modal-pack-open" aria-label="Kapat">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -675,9 +724,95 @@
       <div class="modal-body pack-body">
         <div class="pack-cards-row" id="pack-cards-row"></div>
       </div>
+      <div class="modal-footer pack-footer">
+        <span class="pack-remaining-note" id="pack-remaining-note"></span>
+        <div class="pack-footer-btns">
+          <button type="button" class="btn btn-secondary" id="btn-pack-reveal-all">Hepsini Aç</button>
+          <button type="button" class="btn btn-primary" id="btn-pack-new">Yeni Paket Aç</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile PIN Login Modal -->
+  <div class="modal-backdrop hidden" id="modal-tcg-login" role="dialog" aria-modal="true" aria-labelledby="tcg-login-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="tcg-login-title">Hesap Girişi</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-tcg-login" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="tcg-login-form" class="modal-body">
+        <div class="login-profile-grid">
+          <button type="button" class="login-profile-card is-selected" data-pick-profile="omerkus" id="pick-profile-omerkus">
+            <span class="login-profile-name">Ömerkuş</span>
+            <span class="login-profile-state" id="login-state-omerkus">PIN belirle</span>
+          </button>
+          <button type="button" class="login-profile-card" data-pick-profile="cansukus" id="pick-profile-cansukus">
+            <span class="login-profile-name">Cansukuş</span>
+            <span class="login-profile-state" id="login-state-cansukus">PIN belirle</span>
+          </button>
+        </div>
+
+        <div class="form-field">
+          <label for="tcg-pin-input" id="tcg-pin-label">4 Haneli PIN Belirle</label>
+          <input
+            type="password"
+            id="tcg-pin-input"
+            class="text-input tcg-pin-input"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            autocomplete="off"
+            placeholder="••••"
+            required
+          />
+          <p class="tcg-pin-help" id="tcg-pin-help">İlk girişinde 4 rakamlı bir PIN seç, sonraki girişlerde bunu kullanacaksın.</p>
+          <p class="tcg-pin-error hidden" id="tcg-pin-error"></p>
+        </div>
+
+        <div class="login-footer-actions">
+          <button type="button" class="btn btn-ghost hidden" id="btn-tcg-logout">Çıkış Yap</button>
+          <button type="submit" class="btn btn-primary" id="btn-tcg-login-submit">Giriş Yap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pack Odds Info Modal -->
+  <div class="modal-backdrop hidden" id="modal-tcg-odds" role="dialog" aria-modal="true" aria-labelledby="odds-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="odds-modal-title">Paket Oranları &amp; Kurallar</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-tcg-odds" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body odds-body">
+        <div class="odds-block">
+          <h4>Paket Yenilenme</h4>
+          <p>Her hesap <strong>3 Hoş Geldin Paketi</strong> ile başlar. Ardından <strong>her 4 saatte 1</strong> yeni paket dolar (en fazla <strong>5 paket</strong> birikir). Her <strong>5. paket</strong> otomatik <strong>Altın Paket</strong> olur.</p>
+        </div>
+
+        <div class="odds-block">
+          <h4>Standart Paket (5 Kart)</h4>
+          <ul class="odds-list">
+            <li><span>1–4. Kartlar:</span> <strong>%68 Sıradan · %24 Nadir · %6.5 Epik · %1.5 Efsanevi</strong></li>
+            <li><span>5. Kart (Sürpriz):</span> <strong>%55 Nadir · %35 Epik · %10 Efsanevi</strong></li>
+          </ul>
+        </div>
+
+        <div class="odds-block is-golden">
+          <h4>✦ Altın Paket (Her 5. Paket)</h4>
+          <ul class="odds-list">
+            <li><span>1–4. Kartlar:</span> <strong>%30 Sıradan · %40 Nadir · %22 Epik · %8 Efsanevi</strong></li>
+            <li><span>5. Kart (Garanti):</span> <strong>%65 Epik · %35 Efsanevi</strong></li>
+          </ul>
+        </div>
+      </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="btn-pack-reveal-all">Hepsini Aç</button>
-        <button type="button" class="btn btn-primary" id="btn-pack-new">Yeni Paket Aç</button>
+        <button type="button" class="btn btn-primary" data-close-modal="modal-tcg-odds">Anladım</button>
       </div>
     </div>
   </div>
