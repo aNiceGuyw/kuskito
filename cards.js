@@ -98,8 +98,8 @@
     sessionToken: null,
     activeProfileId: null,
     profilesById: {
-      omerkus: { id: 'omerkus', display_name: 'Ömerkuş', has_pin: false, packs_available: 3, pack_queue: ['standard', 'standard', 'standard'], lucky_golden_count: 0, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, next_golden_reason: null, packs_until_golden: 4, unique_cards: 0, total_cards: 0 },
-      cansukus: { id: 'cansukus', display_name: 'Cansukuş', has_pin: false, packs_available: 3, pack_queue: ['standard', 'standard', 'standard'], lucky_golden_count: 0, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, next_golden_reason: null, packs_until_golden: 4, unique_cards: 0, total_cards: 0 }
+      omerkus: { id: 'omerkus', display_name: 'Ömerkuş', has_pin: false, packs_available: 3, pack_queue: ['standard', 'standard', 'standard'], lucky_golden_count: 0, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, unique_cards: 0, total_cards: 0 },
+      cansukus: { id: 'cansukus', display_name: 'Cansukuş', has_pin: false, packs_available: 3, pack_queue: ['standard', 'standard', 'standard'], lucky_golden_count: 0, max_packs: 5, seconds_until_next_pack: 14400, total_packs_opened: 0, next_is_golden: false, unique_cards: 0, total_cards: 0 }
     },
     catalogMap: new Map(), // bird_id -> { bird_id, bird_number, display_name, rarity }
     collections: {
@@ -130,7 +130,6 @@
 
     // Pack modal
     packType: 'standard',
-    packGoldenReason: null,
     packCards: [], // { meta, isNew, quantity, revealed }
 
     // Legendary cinematic reveal state
@@ -302,8 +301,6 @@
         maxPacks: 5,
         secondsLeft: 0,
         nextIsGolden: false,
-        nextGoldenReason: null,
-        packsUntilGolden: 4,
         packQueue: [],
         luckyGoldenCount: 0
       };
@@ -332,18 +329,13 @@
     }
 
     const luckyGoldenCount = baseQueue.filter((t) => t === 'golden').length;
-    const isFifth = ((profile.total_packs_opened || 0) + 1) % 5 === 0;
-    const firstIsGolden = baseQueue[0] === 'golden';
-    const nextIsGolden = isFifth || firstIsGolden || Boolean(profile.next_is_golden);
-    const nextGoldenReason = isFifth ? 'fifth' : (firstIsGolden ? 'lucky' : (profile.next_golden_reason || null));
+    const nextIsGolden = baseQueue[0] === 'golden' || Boolean(profile.next_is_golden);
 
     return {
       available,
       maxPacks,
       secondsLeft,
       nextIsGolden,
-      nextGoldenReason,
-      packsUntilGolden: typeof profile.packs_until_golden === 'number' ? profile.packs_until_golden : 4,
       packQueue: baseQueue,
       luckyGoldenCount
     };
@@ -584,10 +576,7 @@
       const pip = document.createElement('span');
       const isFull = i < packStatus.available;
       const slotType = packStatus.packQueue[i];
-      const isGoldenPip = isFull && (
-        slotType === 'golden' ||
-        (i === 0 && packStatus.nextIsGolden)
-      );
+      const isGoldenPip = isFull && slotType === 'golden';
       pip.className = 'tcg-pack-pip' + (isFull ? ' is-full' : '') + (isGoldenPip ? ' is-golden' : '');
       pip.textContent = isGoldenPip ? '✦' : isFull ? '★' : '';
       if (slotType === 'golden') {
@@ -599,8 +588,8 @@
     packSide.classList.toggle('is-golden-next', Boolean(activeProfile && packStatus.nextIsGolden));
 
     if (!activeProfile) {
-      timerText.textContent = 'Her 4 saatte 1 paket (%5 Altın şansı)';
-      goldenPill.textContent = 'Her 5. paket Altın!';
+      timerText.textContent = 'Her 4 saatte 1 paket dolar (max 5)';
+      goldenPill.textContent = '4 saatlik pakette %5 Altın şansı';
       goldenPill.classList.remove('is-ready');
       openBtn.disabled = false;
       openBtn.classList.remove('is-golden-btn');
@@ -613,15 +602,13 @@
       }
 
       if (packStatus.nextIsGolden) {
-        goldenPill.textContent = packStatus.nextGoldenReason === 'lucky'
-          ? '✦ Şanslı %5 Altın Paket!'
-          : '✦ 5. Paket Altın Bonusu!';
+        goldenPill.textContent = '✦ Şanslı %5 Altın Paket!';
         goldenPill.classList.add('is-ready');
       } else if (packStatus.luckyGoldenCount > 0) {
         goldenPill.textContent = `✦ Sırada ${packStatus.luckyGoldenCount} Şanslı Altın!`;
         goldenPill.classList.add('is-ready');
       } else {
-        goldenPill.textContent = `Altın pakete ${packStatus.packsUntilGolden} paket • %5 şans`;
+        goldenPill.textContent = '4 saatlik pakette %5 Altın şansı';
         goldenPill.classList.remove('is-ready');
       }
 
@@ -937,7 +924,6 @@
       const metaMap = new Map(allMetas.map((m) => [m.bird.id, m]));
 
       cardState.packType = res.pack_type || 'standard';
-      cardState.packGoldenReason = res.golden_reason || null;
       cardState.packCards = (res.cards || [])
         .map((c) => ({
           meta: metaMap.get(c.bird_id),
@@ -956,8 +942,6 @@
         p.seconds_until_next_pack = res.seconds_until_next_pack;
         p.total_packs_opened = res.total_packs_opened;
         p.next_is_golden = res.next_is_golden;
-        p.next_golden_reason = res.next_golden_reason || null;
-        p.packs_until_golden = res.packs_until_golden;
       }
       cardState.syncedAtMs = Date.now();
 
@@ -996,9 +980,7 @@
     if (modalCard) modalCard.classList.toggle('is-golden-pack', isGolden);
     if (titleEl) {
       titleEl.textContent = isGolden
-        ? (cardState.packGoldenReason === 'lucky'
-          ? '✦ Şanslı %5 Altın Kuşkito Paketi!'
-          : '✦ Altın Kuşkito Paketi (5 Kart)')
+        ? '✦ Şanslı %5 Altın Kuşkito Paketi!'
         : 'Kuşkito Paketi (5 Kart)';
     }
 
