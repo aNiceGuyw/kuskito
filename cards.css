@@ -1,0 +1,1113 @@
+/* ==========================================================================
+   Kuşkito Kartları — Pokémon TCG Tarzı 3D Holografik Kart Stilleri
+   ========================================================================== */
+
+/* ==================== Collection View Toolbar & Filters ==================== */
+
+.cards-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cards-toolbar-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cards-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cards-heading {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+
+.cards-subtext {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cards-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.cards-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.card-filter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.card-filter-pill.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.card-filter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.card-filter-dot.is-legendary { background: linear-gradient(135deg, #fde047, #f59e0b); }
+.card-filter-dot.is-epic { background: linear-gradient(135deg, #c084fc, #38bdf8); }
+.card-filter-dot.is-rare { background: linear-gradient(135deg, #93c5fd, #cbd5e1); }
+.card-filter-dot.is-common { background: #94a3b8; }
+
+.card-filter-count {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== Cards Grid ==================== */
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.cards-empty {
+  grid-column: 1 / -1;
+  padding: 42px 18px;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+/* ==================== 3D Pokémon-Style Card Shell ==================== */
+
+.poke-card-slot {
+  perspective: 1100px;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.poke-card-tilter {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale3d(var(--sc, 1), var(--sc, 1), 1);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.poke-card-slot.is-tilting .poke-card-tilter,
+.inspect-card-mount .poke-card-tilter {
+  transition: none;
+}
+
+.poke-card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poke-card-slot.is-flipped .poke-card-flipper {
+  transform: rotateY(180deg);
+}
+
+.poke-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 5.5% / 3.9%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ==================== Front Face & Rarity Borders ==================== */
+
+.poke-card-face.is-front {
+  padding: 4.2%;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.14);
+  transition: box-shadow 0.22s ease;
+}
+
+.poke-card-slot:hover .poke-card-face.is-front {
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.32),
+    0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Common — Matte Pearl/Slate Frame */
+.poke-card-slot[data-rarity="common"] .poke-card-face.is-front {
+  background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 48%, #94a3b8 100%);
+}
+
+/* Rare — Metallic Platinum / Sky Silver Frame */
+.poke-card-slot[data-rarity="rare"] .poke-card-face.is-front {
+  background: linear-gradient(135deg, #f8fafc 0%, #93c5fd 30%, #e0f2fe 54%, #60a5fa 80%, #dbeafe 100%);
+}
+
+.poke-card-slot[data-rarity="rare"]:hover .poke-card-face.is-front {
+  box-shadow:
+    0 16px 38px rgba(59, 130, 246, 0.28),
+    0 0 0 1px rgba(147, 197, 253, 0.55);
+}
+
+/* Epic — Iridescent Holo Prismatic Frame */
+.poke-card-slot[data-rarity="epic"] .poke-card-face.is-front {
+  background: linear-gradient(
+    130deg,
+    #c084fc 0%,
+    #38bdf8 28%,
+    #f472b6 56%,
+    #818cf8 82%,
+    #67e8f9 100%
+  );
+  box-shadow:
+    0 12px 28px rgba(139, 92, 246, 0.26),
+    0 2px 8px rgba(56, 189, 248, 0.16);
+}
+
+.poke-card-slot[data-rarity="epic"]:hover .poke-card-face.is-front {
+  box-shadow:
+    0 20px 44px rgba(168, 85, 247, 0.38),
+    0 0 22px rgba(56, 189, 248, 0.3);
+}
+
+/* Legendary — Luxury Secret Gold Full-Holo Frame */
+.poke-card-slot[data-rarity="legendary"] .poke-card-face.is-front {
+  background: linear-gradient(
+    135deg,
+    #fef9c3 0%,
+    #facc15 22%,
+    #d97706 44%,
+    #fef08a 64%,
+    #eab308 82%,
+    #fffbeb 100%
+  );
+  box-shadow:
+    0 14px 34px rgba(234, 179, 8, 0.34),
+    0 0 18px rgba(250, 204, 21, 0.22);
+}
+
+.poke-card-slot[data-rarity="legendary"]:hover .poke-card-face.is-front {
+  box-shadow:
+    0 22px 50px rgba(234, 179, 8, 0.48),
+    0 0 30px rgba(253, 224, 71, 0.38);
+}
+
+/* ==================== Inner Card Stock (By Elemental Type & Rarity) ==================== */
+
+.poke-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 3.2cqw;
+  padding: 3.4cqw 3.8cqw 3cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqw;
+  color: #18181b;
+  background: var(--card-bg, linear-gradient(160deg, #f8fafc, #e2e8f0));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+
+/* Elemental card backgrounds */
+.poke-card-slot[data-type="sky"] .poke-card-inner {
+  --card-bg: linear-gradient(165deg, #e0f2fe 0%, #bae6fd 52%, #dbeafe 100%);
+  --type-color: #0284c7;
+}
+.poke-card-slot[data-type="forest"] .poke-card-inner {
+  --card-bg: linear-gradient(165deg, #dcfce7 0%, #bbf7d0 52%, #d1fae5 100%);
+  --type-color: #16a34a;
+}
+.poke-card-slot[data-type="fluffy"] .poke-card-inner {
+  --card-bg: linear-gradient(165deg, #fce7f3 0%, #fbcfe8 52%, #ffe4e6 100%);
+  --type-color: #db2777;
+}
+.poke-card-slot[data-type="sun"] .poke-card-inner {
+  --card-bg: linear-gradient(165deg, #fef9c3 0%, #fde68a 52%, #ffedd5 100%);
+  --type-color: #d97706;
+}
+.poke-card-slot[data-type="night"] .poke-card-inner {
+  --card-bg: linear-gradient(165deg, #ede9fe 0%, #ddd6fe 52%, #e0e7ff 100%);
+  --type-color: #7c3aed;
+}
+.poke-card-slot[data-type="chaos"] .poke-card-inner {
+  --card-bg: linear-gradient(165deg, #fee2e2 0%, #fecaca 52%, #ffedd5 100%);
+  --type-color: #dc2626;
+}
+
+/* Epic Holo gets a sleek deep cosmic prismatic card stock */
+.poke-card-slot[data-rarity="epic"] .poke-card-inner {
+  background: linear-gradient(160deg, #1b1735 0%, #231d47 46%, #13253c 100%);
+  color: #f8fafc;
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.45);
+}
+
+/* Legendary Secret Gold gets luxury obsidian-gold card stock */
+.poke-card-slot[data-rarity="legendary"] .poke-card-inner {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(250, 204, 21, 0.24), transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.22), transparent 55%),
+    linear-gradient(160deg, #1c1608 0%, #120f07 52%, #241b08 100%);
+  color: #fef9c3;
+  box-shadow: inset 0 0 0 1.5px rgba(253, 224, 71, 0.55);
+}
+
+/* ==================== Card Content Anatomy (Fluid cqw Units) ==================== */
+
+.poke-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  position: relative;
+  z-index: 2;
+}
+
+.poke-name-col {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  min-width: 0;
+  flex: 1;
+}
+
+.poke-stage-tag {
+  font-size: 3.1cqw;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.8cqw 1.8cqw;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+  color: inherit;
+  flex-shrink: 0;
+  line-height: 1.1;
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-stage-tag {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.35), rgba(56, 189, 248, 0.35));
+  color: #e9d5ff;
+  border: 1px solid rgba(196, 181, 253, 0.45);
+}
+
+.poke-card-slot[data-rarity="legendary"] .poke-stage-tag {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1303;
+}
+
+.poke-name {
+  font-size: 5.8cqw;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poke-hp-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  flex-shrink: 0;
+}
+
+.poke-hp {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6cqw;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.poke-hp-label {
+  font-size: 3.2cqw;
+  font-weight: 800;
+  opacity: 0.78;
+}
+
+.poke-hp-val {
+  font-size: 6cqw;
+  font-variant-numeric: tabular-nums;
+}
+
+.poke-type-orb {
+  width: 7cqw;
+  height: 7cqw;
+  border-radius: 999px;
+  background: var(--type-color, #2563eb);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+}
+
+.poke-type-orb svg {
+  width: 4.3cqw;
+  height: 4.3cqw;
+}
+
+/* Artwork Frame */
+.poke-art-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+}
+
+.poke-art-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  border-radius: 2.2cqw;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1.2cqw solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.poke-card-slot[data-rarity="rare"] .poke-art-frame {
+  border-color: #cbd5e1;
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-art-frame {
+  border-color: rgba(196, 181, 253, 0.72);
+}
+
+.poke-card-slot[data-rarity="legendary"] .poke-art-frame {
+  border-color: #facc15;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.poke-art-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.poke-art-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1cqw 2.4cqw;
+  border-radius: 1.2cqw;
+  background: rgba(15, 23, 42, 0.08);
+  font-size: 3cqw;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-art-meta {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ddd6fe;
+}
+
+.poke-card-slot[data-rarity="legendary"] .poke-art-meta {
+  background: rgba(250, 204, 21, 0.14);
+  color: #fde047;
+}
+
+/* Attacks / Moves */
+.poke-moves {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.2cqw;
+  padding: 0.8cqw 0.4cqw;
+}
+
+.poke-move {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqw;
+  padding-top: 1.8cqw;
+  border-top: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.poke-move:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-move {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.poke-card-slot[data-rarity="legendary"] .poke-move {
+  border-top-color: rgba(253, 224, 71, 0.22);
+}
+
+.poke-move-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.8cqw;
+}
+
+.poke-move-left {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  min-width: 0;
+}
+
+.poke-energy-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7cqw;
+  flex-shrink: 0;
+}
+
+.poke-energy-dot {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  border-radius: 999px;
+  background: var(--type-color, #2563eb);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.poke-energy-dot.is-neutral {
+  background: #94a3b8;
+}
+
+.poke-move-name {
+  font-size: 4.9cqw;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poke-move-dmg {
+  font-size: 5.1cqw;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.poke-move-desc {
+  margin: 0;
+  font-size: 3.3cqw;
+  line-height: 1.3;
+  opacity: 0.78;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Card Footer */
+.poke-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding-top: 1.8cqw;
+  border-top: 1px solid rgba(15, 23, 42, 0.14);
+  font-size: 3.1cqw;
+  font-weight: 800;
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-footer {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+.poke-card-slot[data-rarity="legendary"] .poke-footer {
+  border-top-color: rgba(253, 224, 71, 0.28);
+}
+
+.poke-rarity-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 1cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.poke-card-slot[data-rarity="legendary"] .poke-rarity-label {
+  color: #fde047;
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-rarity-label {
+  color: #c4b5fd;
+}
+
+.poke-card-num {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== Holographic Foil, Sparkle & Specular Glare Layers ==================== */
+
+.poke-foil,
+.poke-sparkle,
+.poke-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Specular spotlight glare (all cards, intensity by rarity) */
+.poke-glare {
+  background: radial-gradient(
+    farthest-corner circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.22) 26%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  mix-blend-mode: overlay;
+  opacity: calc(var(--o, 0) * 0.55);
+  transition: opacity 0.24s ease;
+}
+
+.poke-card-slot[data-rarity="rare"] .poke-glare {
+  opacity: calc(0.14 + var(--o, 0) * 0.68);
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-glare,
+.poke-card-slot[data-rarity="legendary"] .poke-glare {
+  opacity: calc(0.2 + var(--o, 0) * 0.75);
+}
+
+/* Foil layer — tailored per rarity */
+.poke-foil {
+  opacity: 0;
+  transition: opacity 0.26s ease;
+}
+
+/* Rare: Sleek silver/ice diagonal metallic sweep */
+.poke-card-slot[data-rarity="rare"] .poke-foil {
+  background-image: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.52) 44%,
+    rgba(147, 197, 253, 0.45) 50%,
+    rgba(255, 255, 255, 0.35) 56%,
+    transparent 74%
+  );
+  background-size: 240% 240%;
+  background-position: var(--bg-x, 50%) var(--bg-y, 50%);
+  mix-blend-mode: screen;
+  opacity: calc(0.22 + var(--o, 0) * 0.62);
+}
+
+/* Epic: Live Rainbow Prismatic Holo */
+.poke-card-slot[data-rarity="epic"] .poke-foil {
+  background-image:
+    repeating-linear-gradient(
+      122deg,
+      rgba(255, 80, 140, 0.48) 0%,
+      rgba(255, 210, 70, 0.45) 14%,
+      rgba(80, 240, 175, 0.48) 28%,
+      rgba(60, 195, 255, 0.54) 44%,
+      rgba(185, 115, 255, 0.52) 60%,
+      rgba(255, 95, 190, 0.48) 76%,
+      rgba(255, 210, 70, 0.45) 90%,
+      rgba(80, 240, 175, 0.48) 100%
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.42) 0%,
+      transparent 65%
+    );
+  background-size: 280% 280%, 100% 100%;
+  background-position: var(--bg-x, 50%) var(--bg-y, 50%), center;
+  mix-blend-mode: color-dodge;
+  filter: brightness(0.95) contrast(1.25) saturate(1.25);
+  opacity: calc(0.26 + var(--o, 0) * 0.64);
+}
+
+/* Legendary: Secret Gold + Dual Prismatic Rainbow Shimmer */
+.poke-card-slot[data-rarity="legendary"] .poke-foil {
+  background-image:
+    repeating-linear-gradient(
+      115deg,
+      rgba(254, 240, 138, 0.62) 0%,
+      rgba(245, 158, 11, 0.5) 12%,
+      rgba(255, 120, 180, 0.42) 24%,
+      rgba(96, 225, 255, 0.46) 38%,
+      rgba(134, 239, 172, 0.44) 50%,
+      rgba(253, 224, 71, 0.65) 64%,
+      rgba(251, 146, 60, 0.5) 78%,
+      rgba(254, 240, 138, 0.62) 100%
+    ),
+    linear-gradient(
+      -52deg,
+      transparent 28%,
+      rgba(255, 251, 200, 0.6) 48%,
+      rgba(250, 204, 21, 0.45) 52%,
+      transparent 72%
+    );
+  background-size: 300% 300%, 240% 240%;
+  background-position: var(--bg-x, 50%) var(--bg-y, 50%), var(--bg-y, 50%) var(--bg-x, 50%);
+  mix-blend-mode: color-dodge;
+  filter: brightness(1.02) contrast(1.28) saturate(1.3);
+  opacity: calc(0.36 + var(--o, 0) * 0.62);
+}
+
+/* Procedural SVG Sparkle Micro-Glitter (Epic & Legendary) */
+.poke-sparkle {
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M22 10l1.6 4.4L28 16l-4.4 1.6L22 22l-1.6-4.4L16 16l4.4-1.6z' opacity='0.85'/%3E%3Cpath d='M86 24l1.2 3.3 3.3 1.2-3.3 1.2L86 33l-1.2-3.3-3.3-1.2 3.3-1.2z' opacity='0.75'/%3E%3Cpath d='M54 62l1.8 4.8 4.8 1.8-4.8 1.8L54 75.2l-1.8-4.8-4.8-1.8 4.8-1.8z' opacity='0.9'/%3E%3Cpath d='M100 84l1.4 3.8 3.8 1.4-3.8 1.4L100 94.4l-1.4-3.8-3.8-1.4 3.8-1.4z' opacity='0.8'/%3E%3Cpath d='M26 92l1.2 3.2 3.2 1.2-3.2 1.2L26 100.8l-1.2-3.2-3.2-1.2 3.2-1.2z' opacity='0.7'/%3E%3Ccircle cx='66' cy='18' r='1.3' opacity='0.7'/%3E%3Ccircle cx='12' cy='54' r='1.1' opacity='0.65'/%3E%3Ccircle cx='96' cy='54' r='1.4' opacity='0.75'/%3E%3Ccircle cx='42' cy='108' r='1.2' opacity='0.65'/%3E%3Ccircle cx='78' cy='104' r='1.3' opacity='0.7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  background-position: calc(var(--bg-x, 50%) * 0.6) calc(var(--bg-y, 50%) * 0.6);
+  mix-blend-mode: color-dodge;
+  transition: opacity 0.25s ease;
+}
+
+.poke-card-slot[data-rarity="epic"] .poke-sparkle {
+  opacity: calc(0.18 + var(--o, 0) * 0.58);
+}
+
+.poke-card-slot[data-rarity="legendary"] .poke-sparkle {
+  opacity: calc(0.32 + var(--o, 0) * 0.65);
+}
+
+/* ==================== Card Back Face (Kuşkito TCG Back) ==================== */
+
+.poke-card-face.is-back {
+  transform: rotateY(180deg);
+  padding: 4.5%;
+  background: linear-gradient(140deg, #fde047 0%, #eab308 35%, #a16207 70%, #fef08a 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+}
+
+.poke-back-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 3.4cqw;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.24) 0%, rgba(15, 23, 42, 0.96) 66%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 6px, transparent 6px 12px),
+    #0b1120;
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8cqw 5cqw;
+  color: #fef08a;
+  position: relative;
+  overflow: hidden;
+}
+
+.poke-back-title {
+  font-size: 5.5cqw;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(250, 204, 21, 0.35);
+}
+
+.poke-back-title.is-bottom {
+  transform: rotate(180deg);
+  opacity: 0.8;
+}
+
+.poke-back-emblem {
+  width: 38cqw;
+  height: 38cqw;
+  border-radius: 999px;
+  border: 1.4cqw solid rgba(253, 224, 71, 0.65);
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.22), rgba(30, 58, 138, 0.45));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.28), inset 0 0 18px rgba(96, 165, 250, 0.3);
+}
+
+.poke-back-emblem svg {
+  width: 20cqw;
+  height: 20cqw;
+  color: #fef08a;
+}
+
+/* ==================== 3D Card Inspector Modal ==================== */
+
+.inspect-shell {
+  width: min(820px, 100%);
+  max-height: calc(100dvh - 24px);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inspect-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.inspect-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.inspect-title-wrap h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspect-index {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.inspect-rarity-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.inspect-rarity-pill[data-rarity="common"] {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.inspect-rarity-pill[data-rarity="rare"] {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+}
+.inspect-rarity-pill[data-rarity="epic"] {
+  background: rgba(168, 85, 247, 0.18);
+  color: #c084fc;
+  border: 1px solid rgba(192, 132, 252, 0.45);
+}
+.inspect-rarity-pill[data-rarity="legendary"] {
+  background: var(--gold-bg);
+  color: var(--gold-text);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+
+.inspect-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inspect-top-actions .btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.inspect-stage-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 20px 14px 12px;
+  background:
+    radial-gradient(circle at 50% 45%, var(--inspect-glow, rgba(96, 165, 250, 0.14)) 0%, transparent 62%),
+    var(--surface-media);
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+
+.inspect-stage-row[data-rarity="legendary"] {
+  --inspect-glow: rgba(250, 204, 21, 0.24);
+}
+.inspect-stage-row[data-rarity="epic"] {
+  --inspect-glow: rgba(168, 85, 247, 0.24);
+}
+.inspect-stage-row[data-rarity="rare"] {
+  --inspect-glow: rgba(59, 130, 246, 0.18);
+}
+.inspect-stage-row[data-rarity="common"] {
+  --inspect-glow: rgba(148, 163, 184, 0.12);
+}
+
+.inspect-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  touch-action: none;
+  padding: 6px 0;
+}
+
+.inspect-card-mount {
+  width: clamp(230px, 40vh, 330px);
+  max-width: 78vw;
+}
+
+.inspect-card-mount .poke-card-slot {
+  cursor: grab;
+}
+
+.inspect-card-mount .poke-card-slot:active {
+  cursor: grabbing;
+}
+
+.inspect-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.inspect-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.inspect-nav-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  transform: scale(1.06);
+}
+
+.inspect-controls-panel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.inspect-edit-name {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 200px;
+}
+
+.inspect-edit-name label,
+.inspect-control-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inspect-input {
+  padding: 8px 11px;
+  font-size: 13.5px;
+}
+
+.inspect-edit-rarity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inspect-rarity-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rarity-pick-btn {
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+}
+
+.rarity-pick-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.rarity-pick-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.rarity-pick-btn[data-rarity="legendary"].is-active {
+  background: var(--gold-bg);
+  border-color: #eab308;
+  color: var(--gold-text);
+}
+
+.rarity-pick-btn[data-rarity="epic"].is-active {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: #c084fc;
+  color: #c084fc;
+}
+
+/* ==================== Booster Pack Modal ==================== */
+
+.modal-pack-card {
+  max-width: 980px;
+}
+
+.pack-subtitle {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.pack-body {
+  background: var(--surface-media);
+  padding: 22px 18px;
+}
+
+.pack-cards-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pack-cards-row .poke-card-slot.is-flipped:hover .poke-card-tilter {
+  transform: translateY(-6px) scale(1.03);
+}
+
+/* ==================== Responsive Adjustments ==================== */
+
+@media (max-width: 900px) {
+  .pack-cards-row {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .cards-heading {
+    font-size: 18px;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .inspect-shell {
+    max-height: calc(100dvh - 16px);
+  }
+
+  .inspect-stage-row {
+    padding: 14px 8px 8px;
+  }
+
+  .inspect-card-mount {
+    width: min(260px, 68vw);
+  }
+
+  .inspect-nav-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .inspect-controls-panel {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .pack-cards-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poke-card-tilter,
+  .poke-card-flipper {
+    transition: none !important;
+  }
+}

@@ -324,12 +324,17 @@
   // ==================== Birds Data Management ====================
 
   function setBirds(list, isCustomUploaded) {
-    state.birds = list;
+    // Preserve custom user nicknames stored by Kuşkito Cards
+    const savedNames = safeReadJSON('kuskito-custom-names-v1') || {};
+    state.birds = list.map((b) => ({
+      ...b,
+      name: (typeof savedNames[b.id] === 'string' && savedNames[b.id].trim()) ? savedNames[b.id].trim() : b.name
+    }));
     state.usingCustomUploaded = isCustomUploaded;
-    state.birdMap = new Map(list.map((b) => [b.id, b]));
+    state.birdMap = new Map(state.birds.map((b) => [b.id, b]));
 
     const headerCount = document.getElementById('header-photo-count');
-    if (headerCount) headerCount.textContent = String(list.length);
+    if (headerCount) headerCount.textContent = String(state.birds.length);
 
     updatePlaceholderBanner();
     syncTierListWithBirds();
@@ -338,7 +343,7 @@
 
     // If active tournament references missing birds, reset it cleanly
     if (state.tournament) {
-      const validIds = new Set(list.map((b) => b.id));
+      const validIds = new Set(state.birds.map((b) => b.id));
       const allValid = (state.tournament.allIds || []).every((id) => validIds.has(id));
       if (!allValid) {
         state.tournament = null;
@@ -347,6 +352,9 @@
       }
     }
     renderTournamentView();
+    if (window.KuskitoCards && typeof window.KuskitoCards.refresh === 'function') {
+      window.KuskitoCards.refresh();
+    }
   }
 
   function updatePlaceholderBanner() {
@@ -2134,8 +2142,12 @@
   function switchView(view) {
     state.view = view;
     const isTier = view === 'tierlist';
+    const isTournament = view === 'tournament';
+    const isCards = view === 'cards';
     document.getElementById('view-tierlist').classList.toggle('hidden', !isTier);
-    document.getElementById('view-tournament').classList.toggle('hidden', isTier);
+    document.getElementById('view-tournament').classList.toggle('hidden', !isTournament);
+    const cardsView = document.getElementById('view-cards');
+    if (cardsView) cardsView.classList.toggle('hidden', !isCards);
 
     document.querySelectorAll('.mode-tab').forEach((tab) => {
       const active = tab.dataset.view === view;
@@ -2146,11 +2158,39 @@
     if (!isTier) {
       state.selectedBirdId = null;
       updateQuickDock();
-      renderTournamentView();
-    } else {
+    }
+    if (isTier) {
       renderTierList();
+    } else if (isTournament) {
+      renderTournamentView();
+    } else if (isCards && window.KuskitoCards && typeof window.KuskitoCards.refresh === 'function') {
+      window.KuskitoCards.refresh();
     }
   }
+
+  // Expose lightweight bridge for cards.js
+  window.KuskitoApp = {
+    getBirds: () => state.birds,
+    getBirdMap: () => state.birdMap,
+    getTiers: () => state.tiers,
+    getTheme: () => state.theme,
+    getView: () => state.view,
+    showToast,
+    openModal,
+    closeModal,
+    renameBird(birdId, newName) {
+      const bird = state.birdMap.get(birdId);
+      if (!bird) return;
+      const clean = (newName || '').trim();
+      if (!clean) return;
+      bird.name = clean;
+      const saved = safeReadJSON('kuskito-custom-names-v1') || {};
+      saved[birdId] = clean;
+      safeWriteJSON('kuskito-custom-names-v1', saved);
+      renderTierList();
+      renderTournamentView();
+    }
+  };
 
   // ==================== Event Wiring ====================
 

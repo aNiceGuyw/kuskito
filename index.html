@@ -20,6 +20,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="cards.css" />
 </head>
 <body>
   <header class="app-header">
@@ -73,6 +74,22 @@
             <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
           </svg>
           <span>Turnuva</span>
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          id="tab-cards"
+          role="tab"
+          aria-selected="false"
+          aria-controls="view-cards"
+          data-view="cards"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="3" width="13" height="18" rx="2" />
+            <path d="M17 6h1.5A1.5 1.5 0 0 1 20 7.5v12a1.5 1.5 0 0 1-1.5 1.5H9" />
+            <path d="m10.5 9.5 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z" />
+          </svg>
+          <span>Kartlar</span>
         </button>
       </nav>
 
@@ -379,6 +396,45 @@
         </details>
       </div>
     </section>
+
+    <!-- ==================== CARDS COLLECTION VIEW ==================== -->
+    <section id="view-cards" class="view-section hidden" role="tabpanel" aria-labelledby="tab-cards">
+      <div class="cards-toolbar">
+        <div class="cards-toolbar-top">
+          <div class="cards-title-group">
+            <h1 class="cards-heading">Kuşkito Kartları</h1>
+            <p class="cards-subtext">Kartların üzerinde gezdir veya 3D incelemek için bir karta tıkla.</p>
+          </div>
+          <div class="cards-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-cards-sort" title="Sıralamayı değiştir">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m3 16 4 4 4-4M7 20V4M21 8l-4-4-4 4M17 4v16" />
+              </svg>
+              <span id="cards-sort-label">Nadirliğe Göre</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-cards-sync-tier" title="Tier List sıralamasına göre nadirlikleri güncelle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span>Tier'a Göre Nadirlik</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-pack">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+              </svg>
+              <span>Paket Aç</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cards-filter-bar" id="cards-filter-bar" role="tablist" aria-label="Nadirlik filtresi"></div>
+      </div>
+
+      <div class="cards-grid" id="cards-grid"></div>
+    </section>
   </main>
 
   <!-- Quick-Assign Floating Dock (Mobile & Desktop Tap-to-Place) -->
@@ -549,10 +605,88 @@
     </div>
   </div>
 
+  <!-- 3D Card Inspector Modal -->
+  <div class="modal-backdrop hidden" id="modal-card-inspect" role="dialog" aria-modal="true" aria-labelledby="inspect-card-title">
+    <div class="inspect-shell">
+      <div class="inspect-topbar">
+        <div class="inspect-title-wrap">
+          <span class="inspect-rarity-pill" id="inspect-rarity-pill">Efsanevi</span>
+          <h3 id="inspect-card-title">Kuş #01</h3>
+          <span class="inspect-index" id="inspect-card-index">1 / 59</span>
+        </div>
+        <div class="inspect-top-actions">
+          <button type="button" class="btn btn-secondary btn-xs" id="btn-inspect-auto" title="Yavaş 3D döndürme">
+            <span>Otomatik</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-xs" id="btn-inspect-flip" title="Kartın arkasını çevir">
+            <span>Çevir</span>
+          </button>
+          <button type="button" class="icon-btn" data-close-modal="modal-card-inspect" aria-label="Kapat">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="inspect-stage-row">
+        <button type="button" class="inspect-nav-btn" id="btn-inspect-prev" aria-label="Önceki kart" title="Önceki kart (←)">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <div class="inspect-stage" id="inspect-stage">
+          <div class="inspect-card-mount" id="inspect-card-mount"></div>
+          <p class="inspect-hint" id="inspect-hint">Fareyi gezdir veya parmağınla sürükle • Çift tıkla çevir</p>
+        </div>
+
+        <button type="button" class="inspect-nav-btn" id="btn-inspect-next" aria-label="Sonraki kart" title="Sonraki kart (→)">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="inspect-controls-panel">
+        <div class="inspect-edit-name">
+          <label for="inspect-name-input">Kart İsmi</label>
+          <input type="text" id="inspect-name-input" class="text-input inspect-input" maxlength="26" placeholder="Kuşa lakap ver..." />
+        </div>
+        <div class="inspect-edit-rarity">
+          <span class="inspect-control-label">Nadirlik</span>
+          <div class="inspect-rarity-btns" id="inspect-rarity-btns">
+            <button type="button" class="rarity-pick-btn" data-rarity="common">Sıradan</button>
+            <button type="button" class="rarity-pick-btn" data-rarity="rare">Nadir</button>
+            <button type="button" class="rarity-pick-btn" data-rarity="epic">Epik</button>
+            <button type="button" class="rarity-pick-btn" data-rarity="legendary">Efsanevi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booster Pack Opener Modal -->
+  <div class="modal-backdrop hidden" id="modal-pack-open" role="dialog" aria-modal="true" aria-labelledby="pack-modal-title">
+    <div class="modal-card modal-pack-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="pack-modal-title">Kuşkito Paketi (5 Kart)</h3>
+          <p class="pack-subtitle" id="pack-subtitle">Kartlara tek tek dokunup çevir — en az 1 Epik veya Efsanevi garantili!</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-pack-open" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body pack-body">
+        <div class="pack-cards-row" id="pack-cards-row"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-pack-reveal-all">Hepsini Aç</button>
+        <button type="button" class="btn btn-primary" id="btn-pack-new">Yeni Paket Aç</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script defer src="birds-data.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="cards.js"></script>
 </body>
 </html>
