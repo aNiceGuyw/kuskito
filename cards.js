@@ -588,8 +588,9 @@
     packSide.classList.toggle('is-golden-next', Boolean(activeProfile && packStatus.nextIsGolden));
 
     if (!activeProfile) {
-      timerText.textContent = 'Her 4 saatte 1 paket dolar (max 5)';
-      goldenPill.textContent = '4 saatlik pakette %5 Altın şansı';
+      timerText.textContent = 'Her 4 saatte 1 paket (%5 Altın şansı)';
+      goldenPill.textContent = '';
+      goldenPill.classList.add('hidden');
       goldenPill.classList.remove('is-ready');
       openBtn.disabled = false;
       openBtn.classList.remove('is-golden-btn');
@@ -603,12 +604,15 @@
 
       if (packStatus.nextIsGolden) {
         goldenPill.textContent = '✦ Şanslı %5 Altın Paket!';
+        goldenPill.classList.remove('hidden');
         goldenPill.classList.add('is-ready');
       } else if (packStatus.luckyGoldenCount > 0) {
         goldenPill.textContent = `✦ Sırada ${packStatus.luckyGoldenCount} Şanslı Altın!`;
+        goldenPill.classList.remove('hidden');
         goldenPill.classList.add('is-ready');
       } else {
-        goldenPill.textContent = '4 saatlik pakette %5 Altın şansı';
+        goldenPill.textContent = '';
+        goldenPill.classList.add('hidden');
         goldenPill.classList.remove('is-ready');
       }
 
