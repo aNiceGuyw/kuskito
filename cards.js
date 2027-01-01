@@ -778,6 +778,9 @@
     if (cardState.inspectBirdId) {
       renderInspectorOwnership();
     }
+    if (window.KuskitoBattle && typeof window.KuskitoBattle.onTcgUpdated === 'function') {
+      window.KuskitoBattle.onTcgUpdated();
+    }
   }
 
   // ==================== Live Countdown Timer ====================
@@ -1873,6 +1876,37 @@
       if (window.KuskitoApp && window.KuskitoApp.getView() === 'cards') {
         syncCloudState(true);
       }
+    },
+    getSupabaseConfig() {
+      return { url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY };
+    },
+    getSessionToken() {
+      return cardState.sessionToken;
+    },
+    getActiveProfileId() {
+      return cardState.activeProfileId;
+    },
+    getProfiles() {
+      return { ...cardState.profilesById };
+    },
+    getOwnedMap(profileId) {
+      return cardState.collections[profileId] || new Map();
+    },
+    getAllCardMetas() {
+      return getAllCardMetas();
+    },
+    getCardMetaById(birdId) {
+      const all = getAllCardMetas();
+      return all.find((m) => m.bird.id === birdId) || null;
+    },
+    getTypes() {
+      return TYPES.slice();
+    },
+    openLoginModal(profileId) {
+      openLoginModal(profileId);
+    },
+    syncCloud(silent = true) {
+      return syncCloudState(silent);
     },
     previewLegendaryReveal(birdId) {
       const allMetas = getAllCardMetas();

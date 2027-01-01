@@ -2140,14 +2140,18 @@
   // ==================== View Switching ====================
 
   function switchView(view) {
+    const prevView = state.view;
     state.view = view;
     const isTier = view === 'tierlist';
     const isTournament = view === 'tournament';
     const isCards = view === 'cards';
+    const isBattle = view === 'battle';
     document.getElementById('view-tierlist').classList.toggle('hidden', !isTier);
     document.getElementById('view-tournament').classList.toggle('hidden', !isTournament);
     const cardsView = document.getElementById('view-cards');
     if (cardsView) cardsView.classList.toggle('hidden', !isCards);
+    const battleView = document.getElementById('view-battle');
+    if (battleView) battleView.classList.toggle('hidden', !isBattle);
 
     document.querySelectorAll('.mode-tab').forEach((tab) => {
       const active = tab.dataset.view === view;
@@ -2159,25 +2163,32 @@
       state.selectedBirdId = null;
       updateQuickDock();
     }
+    if (prevView === 'battle' && !isBattle && window.KuskitoBattle && typeof window.KuskitoBattle.onLeave === 'function') {
+      window.KuskitoBattle.onLeave();
+    }
     if (isTier) {
       renderTierList();
     } else if (isTournament) {
       renderTournamentView();
     } else if (isCards && window.KuskitoCards && typeof window.KuskitoCards.refresh === 'function') {
       window.KuskitoCards.refresh();
+    } else if (isBattle && window.KuskitoBattle && typeof window.KuskitoBattle.onEnter === 'function') {
+      window.KuskitoBattle.onEnter();
     }
   }
 
-  // Expose lightweight bridge for cards.js
+  // Expose lightweight bridge for cards.js & battle.js
   window.KuskitoApp = {
     getBirds: () => state.birds,
     getBirdMap: () => state.birdMap,
     getTiers: () => state.tiers,
     getTheme: () => state.theme,
     getView: () => state.view,
+    switchView,
     showToast,
     openModal,
     closeModal,
+    openConfirm,
     renameBird(birdId, newName) {
       const bird = state.birdMap.get(birdId);
       if (!bird) return;
