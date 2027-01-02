@@ -755,19 +755,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .battle-arena-badges {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 .battle-arena-controls {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .battle-mode-badge {
@@ -778,6 +782,7 @@
   letter-spacing: 0.06em;
   background: var(--accent-soft);
   color: var(--accent);
+  white-space: nowrap;
 }
 
 .battle-mode-badge.is-practice {
@@ -795,6 +800,7 @@
   font-size: 13.5px;
   font-weight: 800;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .battle-stage {

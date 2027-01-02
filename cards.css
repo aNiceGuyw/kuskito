@@ -127,6 +127,7 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   transform: rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale3d(var(--sc, 1), var(--sc, 1), 1);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -142,11 +143,13 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .poke-card-slot.is-flipped .poke-card-flipper {
   transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
 }
 
 .poke-card-face {
@@ -164,11 +167,38 @@
 /* ==================== Front Face & Rarity Borders ==================== */
 
 .poke-card-face.is-front {
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
   padding: 4.2%;
   box-shadow:
     0 10px 26px rgba(0, 0, 0, 0.24),
     0 2px 6px rgba(0, 0, 0, 0.14);
-  transition: box-shadow 0.22s ease;
+  transition: box-shadow 0.22s ease, opacity 0s linear 0.16s, visibility 0s linear 0.16s;
+}
+
+/* Hard iOS Safari / WebKit 3D backface guard: switch visibility right at the 90deg edge-on midpoint */
+.poke-card-slot.is-flipped .poke-card-face.is-front {
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Sealed stack cards before tap: front is 100% hidden with zero transition delay (zero bleed/spoiler) */
+.poke-card-slot.is-unrevealed .poke-card-face.is-front {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+.poke-card-slot.is-unrevealed .poke-card-face.is-back {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
 }
 
 .poke-card-slot:hover .poke-card-face.is-front {
@@ -726,10 +756,29 @@
 /* ==================== Card Back Face (Kuşkito TCG Back) ==================== */
 
 .poke-card-face.is-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0s linear 0.16s, visibility 0s linear 0.16s;
   padding: 4.5%;
   background: linear-gradient(140deg, #fde047 0%, #eab308 35%, #a16207 70%, #fef08a 100%);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+}
+
+.poke-card-slot.is-flipped .poke-card-face.is-back {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Allow both faces during Legendary 3-spin 1080deg arrival */
+.legendary-spin-actor .poke-card-face {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .poke-back-inner {
@@ -903,6 +952,7 @@
 
 .inspect-stage {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1081,12 +1131,38 @@
     max-height: calc(100dvh - 16px);
   }
 
+  .inspect-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .inspect-title-wrap {
+    flex: 1 1 auto;
+    gap: 6px;
+  }
+
+  .inspect-title-wrap h3 {
+    font-size: 14.5px;
+  }
+
+  .inspect-rarity-pill {
+    padding: 2px 8px;
+    font-size: 10.5px;
+  }
+
+  .inspect-top-actions {
+    margin-left: auto;
+    gap: 5px;
+  }
+
   .inspect-stage-row {
-    padding: 14px 8px 8px;
+    padding: 12px 6px 8px;
+    gap: 6px;
   }
 
   .inspect-card-mount {
-    width: min(260px, 68vw);
+    width: min(232px, calc(100vw - 122px));
+    max-width: 100%;
   }
 
   .inspect-nav-btn {
@@ -2016,8 +2092,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  justify-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pack-sealed-stage,
+.pack-stack-stage {
+  margin: auto 0;
+}
+
+.pack-body.is-summary-phase {
+  min-height: 0;
+  padding: 16px 14px;
 }
 
 .pack-stage-hint {
@@ -2328,6 +2416,10 @@
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+.pack-stack-status .pack-reveal-tag:not(.is-shown) {
+  display: none;
+}
+
 .pack-stack-arena {
   position: relative;
   width: clamp(220px, 58vw, 276px);
@@ -2343,13 +2435,12 @@
   position: relative;
   width: 100%;
   height: 100%;
-  perspective: 1200px;
 }
 
 .pack-stack-item {
   position: absolute;
   inset: 0;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.3s ease;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
   will-change: transform, opacity;
   pointer-events: none;
 }
@@ -2363,25 +2454,25 @@
 .pack-stack-item[data-depth="1"] {
   z-index: 9;
   transform: translate3d(0, 9px, 0) scale(0.962) rotate(-1.1deg);
-  filter: brightness(0.88);
+  opacity: 0.92;
 }
 
 .pack-stack-item[data-depth="2"] {
   z-index: 8;
   transform: translate3d(0, 17px, 0) scale(0.924) rotate(1.2deg);
-  filter: brightness(0.76);
+  opacity: 0.84;
 }
 
 .pack-stack-item[data-depth="3"] {
   z-index: 7;
   transform: translate3d(0, 24px, 0) scale(0.888) rotate(-1.4deg);
-  filter: brightness(0.65);
+  opacity: 0.74;
 }
 
 .pack-stack-item[data-depth="4"] {
   z-index: 6;
   transform: translate3d(0, 30px, 0) scale(0.855) rotate(1.4deg);
-  filter: brightness(0.56);
+  opacity: 0.64;
 }
 
 .pack-stack-item.is-flicking-right {
@@ -2400,16 +2491,16 @@
   transition: transform 0.32s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.28s ease !important;
 }
 
-/* Epik Holo Crisp Mini-Animation (exciting & fast, lighter than Legendary!) */
+/* Epik Holo Crisp Mini-Animation (no filter so preserve-3d never flattens on Safari!) */
 .pack-stack-item.is-epic-pop {
   animation: epicCardPop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes epicCardPop {
-  0%   { transform: scale(1) translateY(0); filter: brightness(1); }
-  35%  { transform: scale(1.1) translateY(-10px); filter: brightness(1.38) drop-shadow(0 0 30px rgba(168, 85, 247, 0.8)); }
-  68%  { transform: scale(1.03) translateY(-2px); filter: brightness(1.12) drop-shadow(0 0 22px rgba(56, 189, 248, 0.65)); }
-  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+  0%   { transform: scale(1) translateY(0); }
+  35%  { transform: scale(1.09) translateY(-10px); }
+  68%  { transform: scale(1.03) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
 }
 
 .epic-burst-ring {
@@ -2525,8 +2616,13 @@
 
 @media (max-width: 767px) {
   .pack-body {
-    min-height: 390px;
+    min-height: 380px;
     padding: 14px 12px;
+  }
+
+  .pack-body.is-summary-phase {
+    min-height: 0;
+    padding: 12px 10px 16px;
   }
 
   .pack-stack-arena {
@@ -2537,6 +2633,19 @@
   .pack-tray-slot {
     width: 38px;
     height: 50px;
+  }
+
+  .pack-footer {
+    gap: 8px;
+  }
+
+  .pack-footer-btns {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .pack-footer-btns .btn {
+    flex: 1;
   }
 }
 

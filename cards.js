@@ -1061,6 +1061,11 @@
     document.getElementById('pack-sealed-stage').classList.toggle('hidden', phase !== 'sealed');
     document.getElementById('pack-stack-stage').classList.toggle('hidden', phase !== 'stack');
     document.getElementById('pack-summary-stage').classList.toggle('hidden', phase !== 'summary');
+    const bodyEl = document.querySelector('#modal-pack-open .pack-body');
+    if (bodyEl) {
+      bodyEl.classList.toggle('is-summary-phase', phase === 'summary');
+      bodyEl.scrollTop = 0;
+    }
     updatePackFooter();
   }
 
@@ -1103,10 +1108,13 @@
   function enterPackStackStage() {
     cardState.packStackIndex = 0;
     cardState.packTopFlipped = false;
+    cardState.packAnimLock = true;
     showPackPhase('stack');
     buildPackStackDeck();
     renderPackOpenedTray();
     updateStackStatusUI();
+    // Brief guard so mobile ghost-tap after ripping the pouch can never accidentally flip Card 1
+    setTimeout(() => { cardState.packAnimLock = false; }, 240);
   }
 
   function buildPackStackDeck() {
@@ -1114,7 +1122,7 @@
     if (!deck) return;
     deck.innerHTML = '';
 
-    // Build all 5 stacked cards in DOM so underlying cards glide up smoothly when top card flicks off!
+    // Build all 5 stacked cards face-down + explicitly unrevealed so front NEVER bleeds through on iOS Safari!
     cardState.packCards.forEach((entry, idx) => {
       const item = document.createElement('div');
       item.className = 'pack-stack-item';
@@ -1122,6 +1130,7 @@
       item.dataset.depth = String(idx - cardState.packStackIndex);
 
       const slot = buildCardElement(entry.meta, { flipped: true, eager: true });
+      slot.classList.add('is-unrevealed');
       item.appendChild(slot);
       deck.appendChild(item);
     });
@@ -1246,6 +1255,8 @@
 
     cardState.packTopFlipped = true;
     entry.revealed = true;
+    topSlot.classList.remove('is-unrevealed');
+    void topSlot.offsetWidth;
     topSlot.classList.remove('is-flipped');
     attachGridTilt(topSlot);
     updateStackStatusUI();
